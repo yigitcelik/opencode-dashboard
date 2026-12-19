@@ -152,8 +152,9 @@ function fillCommands(stats) {
   $("#quick-grid").innerHTML = QUICK.map((q, i) => `<button class="btn" data-q="${i}">${q.label}</button>`).join("");
   $("#quick-grid").querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => {
     const q = QUICK[+b.dataset.q];
-    const project = $("#cmd-project").value.trim() || undefined;
-    openIssue(`${q.title}${project ? " — " + project : ""}`, { action: q.key, project });
+    const project = $("#cmd-project").value.trim();
+    if (!project) { toast("Once proje klasorunu secin/doldurun", "err"); return; }
+    openIssue(`${q.title} — ${project}`, { action: q.key, project });
   }));
 }
 

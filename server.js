@@ -340,6 +340,7 @@ async function processIssue(issue) {
     const r = setDefaultModel(cmd.model, cmd.target);
     resultText = `Varsayilan model guncellendi: ${cmd.target === "small_model" ? "small_model" : "model"} = ${cmd.model}`;
   } else {
+    if (!cmd.dir && !cmd.project) throw new Error("proje belirtilmedi — lutfen sayfada proje klasorunu secip tekrar gonder");
     const dir = resolveDir(cmd);
     let prompt = cmd.prompt;
     if (QUICK_ISSUE_PROMPTS[cmd.action]) prompt = QUICK_ISSUE_PROMPTS[cmd.action];
