@@ -1,18 +1,41 @@
 # ⚡ opencode-dashboard
 
-opencode kullanımını görselleştiren ve tarayıcıdan opencode'a komut göndermeyi sağlayan
-lokal dashboard. Veriler opencode'un kendi SQLite veritabanından (`~/.local/share/opencode/opencode.db`)
-okunur; sunucu **salt okunur** kopya üzerinden çalışır.
+opencode kullanımını görselleştiren ve komut göndermeyi sağlayan dashboard. İki yüzeyi var:
+
+1. **Lokal panel** — `http://127.0.0.1:8787` → gerçek zamanlı istatistikler + doğrudan aksiyonlar
+2. **GitHub Pages** — `https://yigitcelik.github.io/opencode-dashboard/` → her yerden erişilebilir
+   salt-okunur istatistikler + butonlar **GitHub issue'su açar**; Mac'inde çalışan watcher bu
+   issue'ları yakalar, opencode'a komutu çalıştırır, sonucu yorum olarak yazar ve kapatır.
 
 ## Kurulum & Çalıştırma
 
 ```bash
 node server.js        # veya: npm start
-# → http://127.0.0.1:8787
+# → http://127.0.0.1:8787  (issue watcher da otomatik acilir)
 ```
 
 Gereksinimler: Node.js >= 22.5 (`node:sqlite`), macOS (Terminal entegrasyonu için `osascript`),
-`gh`/`opencode` kurulu ve PATH'te. Harici bağımlılık yok.
+`gh` (GitHub kimligiyle) ve `opencode` kurulu ve PATH'te. Harici bağımlılık yok.
+
+## GitHub Pages akışı
+
+```
+Pages butonu ──> onceden doldurulmus issue (label: opencode)
+                        │  (60 sn'de bir watcher poll)
+Mac: server.js watcher ─┤ gh issue list
+                        ├── opencode run (--attach) komutu calistirir
+                        ├── sonucu yorum olarak yazar
+                        └── issue'yu kapatir
+```
+
+- **Sayfayi guncelleme:** lokal paneldeki **🌐 Pages'i güncelle** butonu ya da
+  `node publish-stats.js --push` (scrub edilmis `pages/data/stats.json`'i commit/push eder;
+  Pages workflow'u otomatik yayinlar). Isteyen cron/launchd ile saatlik otomatiklestirebilir.
+- **Issue komut formati** (issue govdesindeki ```opencode blok):
+  - `{ "action": "run", "prompt": "...", "project": "RAG Assistant", "model": "evren/glm-5.3" }`
+  - `{ "action": "summary" | "review" | "commit" | "agentsmd", "project": "..." }`
+  - `{ "action": "model", "model": "evren/qwen3.8-flash-next", "target": "model" }`
+- Oturum basliklari/tam yollar Pages'e **yayinlanmaz** (yalnizca aggregate veriler).
 
 ## Özellikler
 
