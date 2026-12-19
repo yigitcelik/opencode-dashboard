@@ -287,16 +287,21 @@ async function publishPages() {
   fs.writeFileSync(out, JSON.stringify(publicStats()));
   await run("git", ["add", "pages/data/stats.json"]);
   const st = await run("git", ["status", "--porcelain"]);
-  if (!st.includes("stats.json")) return { changed: false };
+  if (!st.includes("stats.json")) { publishState.last = Date.now(); return { changed: false }; }
   await run("git", ["commit", "-m", "pages: istatistikleri yayinla " + new Date().toISOString().slice(0, 16).replace("T", " ")]);
   await run("git", ["push"]);
+  publishState.last = Date.now();
+  publishState.count++;
   return { changed: true };
 }
+
+const publishState = { last: 0, count: 0 };
 
 /* ---------- github issue watcher ---------- */
 
 const WATCH = process.env.WATCH_ISSUES !== "off";
 const WATCH_MS = Number(process.env.WATCH_INTERVAL || 60000);
+const PUBLISH_MS = process.env.PUBLISH_INTERVAL === "off" ? 0 : Number(process.env.PUBLISH_INTERVAL || 60) * 60000;
 const ISSUE_LABEL = "opencode";
 const watchState = { lastCheck: 0, running: false, processed: 0, lastError: null, labelReady: false };
 
@@ -467,7 +472,7 @@ const server = http.createServer(async (req, res) => {
         return json(res, 200, openTerminal(b.dir, b.mode, b.sessionId));
       }
       if (req.method === "POST" && p === "/api/publish") return json(res, 200, await publishPages());
-      if (req.method === "GET" && p === "/api/watch") return json(res, 200, { enabled: WATCH, ...watchState });
+      if (req.method === "GET" && p === "/api/watch") return json(res, 200, { enabled: WATCH, ...watchState, publish: { everyMs: PUBLISH_MS, ...publishState } });
       if (req.method === "POST" && p === "/api/watch/run") { watchTick().catch(() => {}); return json(res, 200, { started: true }); }
       return json(res, 404, { error: "endpoint yok" });
     }
@@ -491,5 +496,13 @@ server.listen(PORT, HOST, () => {
     watchTick();
     setInterval(() => watchTick(), WATCH_MS);
     console.log(`issue watcher acik (etiket: "${ISSUE_LABEL}", ${WATCH_MS / 1000}s arayla)`);
+  }
+  if (PUBLISH_MS) {
+    const tick = () => publishPages()
+      .then((r) => console.log(r.changed ? "Pages otomatik guncellendi (push edildi)" : "Pages otomatik kontrol: degisiklik yok"))
+      .catch((e) => console.error("Pages otomatik guncelleme hatasi:", e.message));
+    setTimeout(tick, 60 * 1000);
+    setInterval(tick, PUBLISH_MS);
+    console.log(`Pages otomatik yayin acik (her ${PUBLISH_MS / 60000} dk)`);
   }
 });
