@@ -334,6 +334,14 @@ async function boot() {
 }
 
 $("#btn-refresh").addEventListener("click", () => { loadStats(); loadHealth(); toast("Yenilendi", "ok"); });
+$("#btn-publish").addEventListener("click", async () => {
+  $("#btn-publish").disabled = true;
+  try {
+    const r = await api("/api/publish", { method: "POST" });
+    toast(r.changed ? "GitHub Pages guncellendi (push edildi)" : "Pages zaten guncel (degisiklik yok)", "ok");
+  } catch (e) { toast("Yayinlama hatasi: " + e.message, "err"); }
+  $("#btn-publish").disabled = false;
+});
 $("#btn-reload-models").addEventListener("click", async () => { await loadModels(true); toast("Model listesi yenilendi", "ok"); });
 $("#btn-apply-model").addEventListener("click", async () => {
   try {

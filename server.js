@@ -4,20 +4,33 @@ import os from "node:os";
 import path from "node:path";
 import { spawn, execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { DatabaseSync } from "node:sqlite";
+import { stats, publicStats, withDb, dayKey, DB_SRC } from "./stats.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8787);
 const HOST = "127.0.0.1";
-const DB_SRC = path.join(os.homedir(), ".local/share/opencode/opencode.db");
 const CONFIG_PATH = path.join(os.homedir(), ".config/opencode/opencode.jsonc");
 const CONFIG_PATH_JSON = path.join(os.homedir(), ".config/opencode/opencode.json");
 const PROJECTS_ROOT = process.env.PROJECTS_ROOT || path.join(os.homedir(), "Desktop/github");
 const PUBLIC_DIR = path.join(__dirname, "public");
-
 const DAY = 86400000;
 
 /* ---------- helpers ---------- */
+
+function run(cmd, args, cwd, timeoutMs = 90000) {
+  return new Promise((resolve, reject) => {
+    const c = spawn(cmd, args, { cwd: cwd || __dirname, env: process.env });
+    let out = "", err = "";
+    const to = setTimeout(() => c.kill(), timeoutMs);
+    c.stdout.on("data", (x) => (out += x));
+    c.stderr.on("data", (x) => (err += x));
+    c.on("error", (e) => { clearTimeout(to); reject(e); });
+    c.on("close", (code) => {
+      clearTimeout(to);
+      code === 0 ? resolve(out.trim()) : reject(new Error(err.slice(0, 400) || `exit ${code}`));
+    });
+  });
+}
 
 function json(res, code, obj) {
   const body = JSON.stringify(obj);
@@ -43,27 +56,6 @@ function readBody(req) {
   });
 }
 
-function withDb(fn) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ocdash-"));
-  const base = path.join(dir, "db.sqlite");
-  try {
-    fs.copyFileSync(DB_SRC, base);
-    for (const suffix of ["-wal", "-shm"]) {
-      if (fs.existsSync(DB_SRC + suffix)) fs.copyFileSync(DB_SRC + suffix, base + suffix);
-    }
-    const db = new DatabaseSync(base);
-    try { return fn(db); } finally { db.close(); }
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
-}
-
-function pad2(n) { return String(n).padStart(2, "0"); }
-function dayKey(ms) {
-  const d = new Date(ms);
-  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-}
-
 function stripJsonc(s) {
   return s
     .replace(/\/\*[\s\S]*?\*\//g, "")
@@ -76,133 +68,6 @@ function readConfig() {
   if (!fs.existsSync(p)) return null;
   try { return { path: p, data: JSON.parse(stripJsonc(fs.readFileSync(p, "utf8"))) }; }
   catch { return null; }
-}
-
-function modelString(m) {
-  if (!m) return "";
-  if (typeof m === "string") {
-    try { const j = JSON.parse(m); return `${j.providerID}/${j.id}`; } catch { return m; }
-  }
-  return `${m.providerID}/${m.id}`;
-}
-
-/* ---------- stats ---------- */
-
-function stats() {
-  return withDb((db) => {
-    const since = Date.now() - 90 * DAY;
-
-    const sessions = db.prepare(
-      `SELECT id, directory, title, model, cost, tokens_input, tokens_output, tokens_reasoning,
-              tokens_cache_read, tokens_cache_write, time_created, time_updated
-       FROM session ORDER BY time_updated DESC`
-    ).all();
-
-    const msgCounts = new Map(
-      db.prepare(`SELECT session_id sid, count(*) n FROM message GROUP BY session_id`).all()
-        .map((r) => [r.sid, r.n])
-    );
-
-    const msgs = db.prepare(
-      `SELECT m.data d, m.time_created t FROM message m WHERE m.time_created >= ?`
-    ).all(since);
-
-    const daily = new Map();
-    const models = new Map();
-    const heatmap = Array.from({ length: 7 }, () =>
-      Array.from({ length: 24 }, () => ({ t: 0, m: 0, c: 0 }))
-    );
-    let winMessages = 0;
-
-    for (const row of msgs) {
-      let d;
-      try { d = JSON.parse(row.d); } catch { continue; }
-      if (d.role !== "assistant") continue;
-      winMessages++;
-      const tk = d.tokens || {};
-      const cache = tk.cache || {};
-      const tokIn = tk.input || 0, tokOut = tk.output || 0, tokRe = tk.reasoning || 0;
-      const tokCr = cache.read || 0, tokCw = cache.write || 0;
-      const total = tk.total ?? tokIn + tokOut + tokRe + tokCr + tokCw;
-      const cost = d.cost || 0;
-      const model = `${d.providerID || "?"}/${d.modelID || "?"}`;
-      const date = dayKey(row.t);
-
-      const dk = daily.get(date) || { date, input: 0, output: 0, reasoning: 0, cost: 0, messages: 0 };
-      dk.input += tokIn; dk.output += tokOut; dk.reasoning += tokRe; dk.cost += cost; dk.messages++;
-      daily.set(date, dk);
-
-      const mk = models.get(model) || { model, messages: 0, input: 0, output: 0, reasoning: 0, cost: 0 };
-      mk.messages++; mk.input += tokIn; mk.output += tokOut; mk.reasoning += tokRe; mk.cost += cost;
-      models.set(model, mk);
-
-      const dt = new Date(row.t);
-      const cell = heatmap[dt.getDay()][dt.getHours()];
-      cell.t += total; cell.m++; cell.c += cost;
-    }
-
-    const totals = {
-      sessions: sessions.length,
-      messages: db.prepare(`SELECT count(*) n FROM message`).get().n,
-      recentMessages: winMessages,
-      input: 0, output: 0, reasoning: 0, cacheRead: 0, cacheWrite: 0, cost: 0,
-    };
-    for (const s of sessions) {
-      totals.input += s.tokens_input || 0;
-      totals.output += s.tokens_output || 0;
-      totals.reasoning += s.tokens_reasoning || 0;
-      totals.cacheRead += s.tokens_cache_read || 0;
-      totals.cacheWrite += s.tokens_cache_write || 0;
-      totals.cost += s.cost || 0;
-    }
-
-    const projects = db.prepare(
-      `SELECT s.directory dir, p.name pname,
-              count(*) n,
-              sum(s.tokens_input) ti, sum(s.tokens_output) tot, sum(s.tokens_reasoning) tre,
-              sum(s.tokens_cache_read) cr, sum(s.tokens_cache_write) cw,
-              sum(s.cost) cost, max(s.time_updated) last
-       FROM session s LEFT JOIN project p ON p.id = s.project_id
-       GROUP BY s.directory
-       ORDER BY (ti + tot) DESC`
-    ).all().map((r) => ({
-      dir: r.dir,
-      name: r.pname || path.basename(r.dir),
-      sessions: r.n,
-      input: r.ti || 0, output: r.tot || 0, reasoning: r.tre || 0,
-      cacheRead: r.cr || 0, cacheWrite: r.cw || 0,
-      cost: r.cost || 0, last: r.last,
-    }));
-
-    const dailyList = [];
-    for (let i = 29; i >= 0; i--) {
-      const k = dayKey(Date.now() - i * DAY);
-      dailyList.push(daily.get(k) || { date: k, input: 0, output: 0, reasoning: 0, cost: 0, messages: 0 });
-    }
-
-    const recentSessions = sessions.slice(0, 20).map((s) => ({
-      id: s.id,
-      title: s.title,
-      dir: s.directory,
-      model: modelString(s.model),
-      cost: s.cost || 0,
-      input: s.tokens_input || 0,
-      output: s.tokens_output || 0,
-      messages: msgCounts.get(s.id) || 0,
-      updated: s.time_updated,
-    }));
-
-    return {
-      totals,
-      daily: dailyList,
-      models: [...models.values()].sort((a, b) => (b.input + b.output) - (a.input + a.output)),
-      projects,
-      heatmap,
-      recentSessions,
-      lastActivity: sessions[0] ? sessions[0].time_updated : 0,
-      updatedAt: Date.now(),
-    };
-  });
 }
 
 /* ---------- models / config ---------- */
@@ -404,6 +269,128 @@ function jobPublic(job) {
   };
 }
 
+/* ---------- pages publish ---------- */
+
+let repoSlug = null;
+async function getRepoSlug() {
+  if (repoSlug) return repoSlug;
+  const url = await run("git", ["remote", "get-url", "origin"]);
+  const m = url.match(/github\.com[:/]([^/]+\/[^/.]+)/);
+  if (!m) throw new Error("origin github reposu cozulemedi: " + url);
+  repoSlug = m[1];
+  return repoSlug;
+}
+
+async function publishPages() {
+  const out = path.join(__dirname, "pages/data/stats.json");
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, JSON.stringify(publicStats()));
+  await run("git", ["add", "pages/data/stats.json"]);
+  const st = await run("git", ["status", "--porcelain"]);
+  if (!st.includes("stats.json")) return { changed: false };
+  await run("git", ["commit", "-m", "pages: istatistikleri yayinla " + new Date().toISOString().slice(0, 16).replace("T", " ")]);
+  await run("git", ["push"]);
+  return { changed: true };
+}
+
+/* ---------- github issue watcher ---------- */
+
+const WATCH = process.env.WATCH_ISSUES !== "off";
+const WATCH_MS = Number(process.env.WATCH_INTERVAL || 60000);
+const ISSUE_LABEL = "opencode";
+const watchState = { lastCheck: 0, running: false, processed: 0, lastError: null, labelReady: false };
+
+const QUICK_ISSUE_PROMPTS = {
+  summary: "Bu repoyu incele: amaci, yapisi ve onemli dosyalari madde madde ozetle.",
+  review: "Son degisiklikleri incele; bug, guvenlik riski ve iyilestirme onerilerini madde madde yaz.",
+  commit: "Tum degisiklikleri incele, uygun bir commit mesaji ile commit et ve GitHub'a push et. .env ve sifre iceren dosyalari ASLA commit etme.",
+  agentsmd: "Repoyu analiz et ve AGENTS.md dosyasini olustur/guncelle (proje kurallari, komutlar, convention'lar).",
+};
+
+function parseCommand(body) {
+  const m = /```opencode\s*([\s\S]*?)```/.exec(body || "");
+  if (m) { try { return JSON.parse(m[1]); } catch { /* fallthrough */ } }
+  const t = (body || "").trim();
+  if (t.startsWith("{")) { try { return JSON.parse(t); } catch { /* fallthrough */ } }
+  return { action: "run", prompt: t };
+}
+
+function resolveDir(cmd) {
+  let dir = null;
+  if (cmd.dir) dir = path.resolve(cmd.dir);
+  else if (cmd.project) dir = path.join(PROJECTS_ROOT, String(cmd.project).replace(/^\/+/, ""));
+  if (dir && (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory())) {
+    throw new Error(`dizin bulunamadi: ${dir}`);
+  }
+  return dir;
+}
+
+function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+async function processIssue(issue) {
+  const slug = await getRepoSlug();
+  const cmd = parseCommand(issue.body);
+  let resultText;
+
+  if (cmd.action === "model") {
+    const r = setDefaultModel(cmd.model, cmd.target);
+    resultText = `Varsayilan model guncellendi: ${cmd.target === "small_model" ? "small_model" : "model"} = ${cmd.model}`;
+  } else {
+    const dir = resolveDir(cmd);
+    let prompt = cmd.prompt;
+    if (QUICK_ISSUE_PROMPTS[cmd.action]) prompt = QUICK_ISSUE_PROMPTS[cmd.action];
+    if (!prompt || !String(prompt).trim()) throw new Error("prompt bos");
+    const job = await startJob({
+      prompt: String(prompt),
+      model: cmd.model || undefined,
+      dir: dir || PROJECTS_ROOT,
+      title: `issue #${issue.number}`,
+      auto: cmd.auto !== false,
+    });
+    const deadline = Date.now() + 10 * 60 * 1000;
+    while (!jobs.get(job.id)?.ended && Date.now() < deadline) await sleep(3000);
+    const j = jobs.get(job.id);
+    if (!j) throw new Error("is kayboldu");
+    const body = [j.output, j.stderr ? "stderr:\n" + j.stderr : "", j.status === "done" ? "" : `durum: ${j.status} (exit ${j.exit})`]
+      .filter(Boolean).join("\n").trim() || "(bos cikti)";
+    resultText = body.slice(-30000);
+  }
+
+  const comment = `### ⚡ opencode is tamamladi (${new Date().toLocaleString("tr-TR")})\n\n\`\`\`\n${resultText}\n\`\`\``;
+  await run("gh", ["issue", "close", String(issue.number), "--repo", slug, "--comment", comment]);
+  watchState.processed++;
+}
+
+async function watchTick() {
+  if (watchState.running) return;
+  watchState.running = true;
+  try {
+    const slug = await getRepoSlug();
+    if (!watchState.labelReady) {
+      try { await run("gh", ["label", "create", ISSUE_LABEL, "--repo", slug, "--color", "6366f1", "--description", "opencode islem komutu"]); }
+      catch { /* zaten var */ }
+      watchState.labelReady = true;
+    }
+    const out = await run("gh", ["issue", "list", "--repo", slug, "--label", ISSUE_LABEL, "--state", "open", "--json", "number,title,body", "--limit", "10"]);
+    const issues = JSON.parse(out || "[]");
+    for (const issue of issues) {
+      try { await processIssue(issue); }
+      catch (e) {
+        try {
+          await run("gh", ["issue", "comment", String(issue.number), "--repo", slug, "--body", `⚠️ is basarisiz: ${String(e.message).slice(0, 1000)}`]);
+          await run("gh", ["issue", "close", String(issue.number), "--repo", slug]);
+        } catch { /* sessiz */ }
+      }
+    }
+    watchState.lastCheck = Date.now();
+    watchState.lastError = null;
+  } catch (e) {
+    watchState.lastError = e.message;
+  } finally {
+    watchState.running = false;
+  }
+}
+
 /* ---------- http ---------- */
 
 function opencodeVersion() {
@@ -479,6 +466,9 @@ const server = http.createServer(async (req, res) => {
         const b = await readBody(req);
         return json(res, 200, openTerminal(b.dir, b.mode, b.sessionId));
       }
+      if (req.method === "POST" && p === "/api/publish") return json(res, 200, await publishPages());
+      if (req.method === "GET" && p === "/api/watch") return json(res, 200, { enabled: WATCH, ...watchState });
+      if (req.method === "POST" && p === "/api/watch/run") { watchTick().catch(() => {}); return json(res, 200, { started: true }); }
       return json(res, 404, { error: "endpoint yok" });
     }
 
@@ -497,4 +487,9 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, HOST, () => {
   console.log(`opencode-dashboard http://${HOST}:${PORT}`);
+  if (WATCH) {
+    watchTick();
+    setInterval(() => watchTick(), WATCH_MS);
+    console.log(`issue watcher acik (etiket: "${ISSUE_LABEL}", ${WATCH_MS / 1000}s arayla)`);
+  }
 });
