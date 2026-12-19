@@ -167,3 +167,18 @@ export function publicStats() {
     updatedAt: s.updatedAt,
   };
 }
+
+/* stats.json dosyasini yazar; gercekten veri degistiyse true doner (updatedAt hariç). */
+export function writePublicStats(file) {
+  const s = publicStats();
+  let changed = true;
+  try {
+    const old = JSON.parse(fs.readFileSync(file, "utf8"));
+    changed = JSON.stringify({ ...old, updatedAt: 0 }) !== JSON.stringify({ ...s, updatedAt: 0 });
+  } catch { /* dosya yoksa yaz */ }
+  if (changed || !fs.existsSync(file)) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, JSON.stringify(s));
+  }
+  return changed;
+}

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { publicStats } from "./stats.js";
+import { writePublicStats } from "./stats.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -20,11 +20,11 @@ function run(cmd, args) {
 }
 
 const out = path.join(__dirname, "pages/data/stats.json");
-fs.mkdirSync(path.dirname(out), { recursive: true });
-fs.writeFileSync(out, JSON.stringify(publicStats()));
-console.log("yazildi:", out);
+const changed = writePublicStats(out);
+console.log(changed ? "yazildi: " + out : "veri degismedi (updatedAt hariç)");
 
 if (process.argv.includes("--push")) {
+  if (!changed) { console.log("degisiklik yok"); process.exit(0); }
   await run("git", ["add", "pages/data/stats.json"]);
   const st = await run("git", ["status", "--porcelain"]);
   if (!st.includes("stats.json")) { console.log("degisiklik yok"); process.exit(0); }

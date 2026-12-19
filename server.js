@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawn, execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { stats, publicStats, withDb, dayKey, DB_SRC } from "./stats.js";
+import { stats, writePublicStats, withDb, dayKey, DB_SRC } from "./stats.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8787);
@@ -283,8 +283,7 @@ async function getRepoSlug() {
 
 async function publishPages() {
   const out = path.join(__dirname, "pages/data/stats.json");
-  fs.mkdirSync(path.dirname(out), { recursive: true });
-  fs.writeFileSync(out, JSON.stringify(publicStats()));
+  if (!writePublicStats(out)) { publishState.last = Date.now(); return { changed: false }; }
   await run("git", ["add", "pages/data/stats.json"]);
   const st = await run("git", ["status", "--porcelain"]);
   if (!st.includes("stats.json")) { publishState.last = Date.now(); return { changed: false }; }

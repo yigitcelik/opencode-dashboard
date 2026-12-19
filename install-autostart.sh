@@ -22,7 +22,7 @@ cat > "$HOME/Library/LaunchAgents/com.opencode.dashboard.server.plist" << EOF
   <key>StandardOutPath</key><string>$LOGS/server.log</string>
   <key>StandardErrorPath</key><string>$LOGS/server.err.log</string>
   <key>EnvironmentVariables</key><dict>
-    <key>PATH</key><string>$(dirname "$NODE"):$(dirname "$GH"):/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>PATH</key><string>$(dirname "$NODE"):$(dirname "$GH"):$(dirname "$(command -v opencode || echo /usr/bin)"):$HOME/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
   </dict>
 </dict></plist>
 EOF
@@ -40,7 +40,7 @@ cat > "$HOME/Library/LaunchAgents/com.opencode.dashboard.publish.plist" << EOF
   <key>StandardOutPath</key><string>$LOGS/publish.log</string>
   <key>StandardErrorPath</key><string>$LOGS/publish.err.log</string>
   <key>EnvironmentVariables</key><dict>
-    <key>PATH</key><string>$(dirname "$NODE"):$(dirname "$GH"):/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>PATH</key><string>$(dirname "$NODE"):$(dirname "$GH"):$(dirname "$(command -v opencode || echo /usr/bin)"):$HOME/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
   </dict>
 </dict></plist>
 EOF
