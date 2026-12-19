@@ -62,6 +62,23 @@ Mac: server.js watcher ─┤ gh issue list
 Dashboard, çalışan bir opencode sunucusu varsa (varsayılan `http://127.0.0.1:4096`)
 komutları `--attach` ile ona gönderir; yoksa `--pure` ile bağımsız çalıştırır.
 
+## Otomatik güncelleme
+
+Dashboard iki katmanlı kendi kendini günceller (kurulum: `./install-autostart.sh` — kurulu):
+
+1. **Sunucu içinde (her saat):** `PUBLISH_INTERVAL` dk'da bir (varsayılan 60) istatistikler
+   yeniden üretilir; **gerçekten değişen bir veri varsa** (salt `updatedAt` sayılmaz) commit+push
+   edilir → GitHub Actions Pages'i anında yeniden yayınlar. Sunucunun açık olması yeterlidir.
+2. **launchd (oturumdan bağımsız):** `com.opencode.dashboard.server` panele + issue watcher'ı
+   oturum açılır açılmaz otomatik başlatır (`KeepAlive`); `com.opencode.dashboard.publish`
+   ayrıca her saat bağımsız publish çalıştırır. Loglar: `~/Library/Logs/opencode-dashboard/`.
+   Kaldırmak için: `./uninstall-autostart.sh`.
+
+> **Neden `~/src` altında?** macOS TCC, launchd ile başlatılan süreçlerin `~/Desktop`'a
+> erişimini engelliyor (sunucu askıda kalıyordu). Repo `~/src/opencode-dashboard`'a taşındı;
+> `~/Desktop/github/opencode-dashboard` bir **symlink**. Daemon'u terminalden elle çalıştırırsan
+> ikisi de sorun değil.
+
 ## Ortam değişkenleri
 
 | Değişken            | Varsayılan                  | Açıklama                                    |
@@ -69,6 +86,8 @@ komutları `--attach` ile ona gönderir; yoksa `--pure` ile bağımsız çalış
 | `PORT`              | `8787`                      | Dashboard portu                             |
 | `PROJECTS_ROOT`     | `~/Desktop/github`          | Proje listesinin okunduğu kök               |
 | `OPENCODE_ATTACH`   | `http://127.0.0.1:4096`     | Attach edilecek sunucu (boşluk = devre dışı)|
+| `WATCH_INTERVAL`    | `60` (sn)                   | Issue watcher yoklama aralığı               |
+| `PUBLISH_INTERVAL`  | `60` (dk) — `off` = kapat   | Pages otomatik yayın aralığı                |
 
 ## API
 
