@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>opencode dashboard</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><text y='19' font-size='19'>⚡</text></svg>">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="logo">⚡</span>
+    <div>
+      <strong>opencode</strong>
+      <span class="dim">dashboard</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <span id="status-chip" class="chip">yükleniyor…</span>
+    <button id="btn-refresh" class="btn ghost" title="Istatistikleri yenile">↻ Yenile</button>
+    <a class="btn ghost" href="/api/export" title="Istatistikleri JSON indir">⬇ JSON</a>
+  </div>
+</header>
+
+<main>
+  <section class="stats-col">
+    <div class="cards" id="cards"></div>
+
+    <div class="panel">
+      <h2>Günlük token kullanımı <span class="dim small">· son 30 gün</span></h2>
+      <div id="chart-daily" class="chart"></div>
+      <div class="legend" id="daily-legend"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h2>Modellere göre dağılım <span class="dim small">· son 90 gün</span></h2>
+        <div class="donut-wrap">
+          <div id="donut"></div>
+          <div id="donut-legend" class="donut-legend"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Aktivite haritası <span class="dim small">· gün × saat, son 90 gün</span></h2>
+        <div id="heatmap"></div>
+        <div class="hm-scale"><span>az</span><i></i><i></i><i></i><i></i><span>çok</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Projeler</h2>
+      <div class="table-wrap"><table id="table-projects"></table></div>
+    </div>
+
+    <div class="panel">
+      <h2>Son oturumlar</h2>
+      <div class="table-wrap"><table id="table-sessions"></table></div>
+    </div>
+  </section>
+
+  <aside class="controls-col">
+    <div class="panel">
+      <h2>🎛 Model değiştir</h2>
+      <div class="current-model">
+        varsayılan: <code id="cfg-model">…</code>
+        <span class="dim">· küçük model: <code id="cfg-small">…</code></span>
+      </div>
+      <label class="lbl">Ana model</label>
+      <select id="model-select"></select>
+      <label class="lbl">Küçük model (başlık/özet)</label>
+      <select id="small-select"></select>
+      <button id="btn-apply-model" class="btn primary wide">✔ Varsayılan yap</button>
+      <button id="btn-reload-models" class="btn ghost wide">⟳ Model listesini yenile</button>
+    </div>
+
+    <div class="panel">
+      <h2>🚀 Prompt gönder</h2>
+      <textarea id="prompt-input" rows="3" placeholder="opencode'a gönderilecek komut / prompt…"></textarea>
+      <div class="chips" id="quick-chips"></div>
+      <div class="row2">
+        <div>
+          <label class="lbl">Proje</label>
+          <select id="runner-dir"></select>
+        </div>
+        <div>
+          <label class="lbl">Model</label>
+          <select id="runner-model"></select>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="runner-auto"> <span>otomatik onay (<span class="warn">dikkat</span>: yazma/işlem izni ister)</span></label>
+      <label class="check"><input type="checkbox" id="runner-mcp"> <span>MCP sunucularini yukle (<span class="dim">yavas baslar</span>)</span></label>
+      <div class="runner-actions">
+        <button id="btn-run" class="btn primary wide">▶ Çalıştır</button>
+        <button id="btn-kill" class="btn danger wide" hidden>■ Durdur</button>
+      </div>
+      <div class="job-status" id="job-status"></div>
+      <pre id="job-output" class="output" hidden></pre>
+    </div>
+
+    <div class="panel">
+      <h2>📂 Projeler</h2>
+      <div class="dim small" id="projects-root"></div>
+      <div id="project-list" class="project-list"></div>
+    </div>
+  </aside>
+</main>
+
+<div id="toasts"></div>
+<script src="app.js"></script>
+</body>
+</html>

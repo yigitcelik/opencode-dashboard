@@ -1,0 +1,69 @@
+# ⚡ opencode-dashboard
+
+opencode kullanımını görselleştiren ve tarayıcıdan opencode'a komut göndermeyi sağlayan
+lokal dashboard. Veriler opencode'un kendi SQLite veritabanından (`~/.local/share/opencode/opencode.db`)
+okunur; sunucu **salt okunur** kopya üzerinden çalışır.
+
+## Kurulum & Çalıştırma
+
+```bash
+node server.js        # veya: npm start
+# → http://127.0.0.1:8787
+```
+
+Gereksinimler: Node.js >= 22.5 (`node:sqlite`), macOS (Terminal entegrasyonu için `osascript`),
+`gh`/`opencode` kurulu ve PATH'te. Harici bağımlılık yok.
+
+## Özellikler
+
+### İstatistikler
+- Toplam / girdi / çıktı / reasoning / cache token ve maliyet kartları
+- Günlük token kullanımı (30 gün, yığılmış grafik)
+- Model bazlı dağılım (donut) ve model tablosu
+- Gün × saat aktivite haritası (90 gün)
+- Proje bazlı toplamlar ve son oturumlar (tek tıkla terminalde devam)
+- `/api/export` ile tam JSON dışa aktarımı
+
+### Kontroller (butonlar)
+- **Model değiştir** — `~/.config/opencode/opencode.jsonc` içindeki `model` ve `small_model`
+  değerlerini günceller (dosyanın geri kalanına dokunmaz)
+- **Prompt gönder** — seçili projede/modelde `opencode run` çalıştırır, çıktıyı canlı gösterir;
+  hazır komut çipleri: Repo özeti, Kod incelemesi, Commit & push, AGENTS.md
+- **Projeler** — `~/Desktop/github` altındaki her proje için: Terminalde `opencode` aç,
+  son oturumu `opencode -c` ile devam ettir, prompt paneline yönlendir
+- **Son oturumlar** — `opencode --session <id>` ile istediğin oturumu terminalde aç
+
+## Nasıl çalışıyor?
+
+`opencode run` doğrudan macOS'ta `~/Desktop` gibi TCC ile korunan klasörlerde takılabiliyor.
+Dashboard, çalışan bir opencode sunucusu varsa (varsayılan `http://127.0.0.1:4096`)
+komutları `--attach` ile ona gönderir; yoksa `--pure` ile bağımsız çalıştırır.
+
+## Ortam değişkenleri
+
+| Değişken            | Varsayılan                  | Açıklama                                    |
+| ------------------- | --------------------------- | ------------------------------------------- |
+| `PORT`              | `8787`                      | Dashboard portu                             |
+| `PROJECTS_ROOT`     | `~/Desktop/github`          | Proje listesinin okunduğu kök               |
+| `OPENCODE_ATTACH`   | `http://127.0.0.1:4096`     | Attach edilecek sunucu (boşluk = devre dışı)|
+
+## API
+
+| Endpoint          | Açıklama                                   |
+| ----------------- | ------------------------------------------ |
+| `GET /api/health`   | Sunucu/opencode durumu, attach modu        |
+| `GET /api/stats`    | Tüm istatistikler                          |
+| `GET /api/export`   | İstatistikleri JSON dosyası olarak indir   |
+| `GET /api/models`   | Kullanılabilir modeller (`opencode models`)|
+| `GET /api/config`   | Geçerli `model` / `small_model`            |
+| `POST /api/model`   | `{model, target}` varsayılanı değiştir     |
+| `POST /api/prompt`  | `{prompt, model?, dir?, auto?, mcp?}` çalıştır |
+| `GET /api/jobs/:id` | İş durumu ve çıktısı                       |
+| `POST /api/terminal`| `{dir, mode: new\|continue\|session, sessionId?}` |
+
+## Notlar & Güvenlik
+
+- Sunucu yalnızca `127.0.0.1`'i dinler; API anahtarlarını asla servis etmez.
+- "Otomatik onay" (`--auto`) opencode'un tüm izinleri otomatik onaylamasını sağlar — dikkatli kullanın.
+- Attach modunda işi "Durdur" komutu yalnızca bağdaştırıcıyı koparır; oturum sunucuda çalışmaya devam edebilir.
+- Veritabanına yalnızca okunur kopya üzerinden erişilir.

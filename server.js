@@ -265,7 +265,7 @@ function listProjects() {
   try {
     withDb((db) => {
       for (const r of db.prepare(`SELECT DISTINCT directory FROM session`).all()) {
-        if (!found.has(r.directory) && fs.existsSync(r.directory) && !r.directory.startsWith(PROJECTS_ROOT)) {
+        if (r.directory && r.directory !== "/" && !found.has(r.directory) && fs.existsSync(r.directory) && !r.directory.startsWith(PROJECTS_ROOT)) {
           found.set(r.directory, { name: path.basename(r.directory), dir: r.directory, git: fs.existsSync(path.join(r.directory, ".git")) });
         }
       }
@@ -296,15 +296,46 @@ function openTerminal(dir, mode, sessionId) {
 const jobs = new Map();
 let jobSeq = 1;
 
+const ATTACH_URL = process.env.OPENCODE_ATTACH !== undefined
+  ? (process.env.OPENCODE_ATTACH || null)
+  : "http://127.0.0.1:4096";
+let attachProbe = { at: 0, ok: false };
+
+function probeAttach() {
+  return new Promise((resolve) => {
+    if (!ATTACH_URL) return resolve(null);
+    if (Date.now() - attachProbe.at < 15000) return resolve(attachProbe.ok ? ATTACH_URL : null);
+    const req = http.get(ATTACH_URL + "/", { timeout: 500 }, (res) => {
+      res.resume();
+      attachProbe = { at: Date.now(), ok: true };
+      resolve(ATTACH_URL);
+    });
+    req.on("error", () => { attachProbe = { at: Date.now(), ok: false }; resolve(null); });
+    req.on("timeout", () => { req.destroy(); attachProbe = { at: Date.now(), ok: false }; resolve(null); });
+  });
+}
+
+
 function capAppend(job, field, text) {
   job[field] = ((job[field] || "") + text).slice(-200000);
 }
 
-function startJob({ prompt, model, dir, title, auto }) {
+function startJob({ prompt, model, dir, title, auto, mcp }) {
   if (!prompt || !prompt.trim()) throw new Error("bos prompt");
   if (dir && (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory())) throw new Error("gecersiz dizin");
   const cwd = dir || process.cwd();
+  return probeAttach().then((attach) => startJobInner({ prompt, model, dir, cwd, title, auto, mcp, attach }));
+}
+
+function startJobInner({ prompt, model, dir, cwd, title, auto, mcp, attach }) {
   const args = ["run", "--format", "json"];
+  if (attach) {
+    args.push("--attach", attach);
+    args.push("--pure");
+    if (dir) args.push("--dir", dir);
+  } else if (!mcp) {
+    args.push("--pure");
+  }
   if (model) {
     if (!/^[\w.\-]+\/[\w.\-]+$/.test(model)) throw new Error("gecersiz model");
     args.push("-m", model);
@@ -315,13 +346,20 @@ function startJob({ prompt, model, dir, title, auto }) {
 
   const id = String(jobSeq++);
   const job = {
-    id, status: "running", prompt, model: model || null, dir: cwd, auto: !!auto,
+    id, status: "running", prompt, model: model || null, dir: cwd, auto: !!auto, mcp: !!mcp, attach: attach || null,
     output: "", raw: "", stderr: "", exit: null, started: Date.now(), ended: null,
   };
   jobs.set(id, job);
 
   const child = spawn("opencode", args, { cwd, env: process.env });
   job.child = child;
+  const guard = setTimeout(() => {
+    if (!job.ended) {
+      job.status = "timeout";
+      child.kill();
+      capAppend(job, "output", "\n[is 10 dakikayi asinca durduruldu]\n");
+    }
+  }, 10 * 60 * 1000);
   let lineBuf = "";
   child.stdout.on("data", (c) => {
     lineBuf += c.toString("utf8");
@@ -344,9 +382,12 @@ function startJob({ prompt, model, dir, title, auto }) {
     capAppend(job, "output", `\n[opencode baslatilamadi: ${e.message}]\n`);
   });
   child.on("close", (code) => {
+    clearTimeout(guard);
     if (lineBuf.trim()) capAppend(job, "raw", lineBuf + "\n");
-    job.status = job.status === "killed" ? "killed" : code === 0 ? "done" : "failed";
-    job.exit = code; job.ended = Date.now();
+    if (!job.ended) {
+      job.status = job.status === "killed" || job.status === "timeout" ? job.status : code === 0 ? "done" : "failed";
+      job.exit = code; job.ended = Date.now();
+    }
   });
 
   for (const [k, j] of jobs) {
@@ -357,7 +398,7 @@ function startJob({ prompt, model, dir, title, auto }) {
 
 function jobPublic(job) {
   return {
-    id: job.id, status: job.status, prompt: job.prompt, model: job.model, dir: job.dir,
+    id: job.id, status: job.status, prompt: job.prompt, model: job.model, dir: job.dir, attach: job.attach,
     output: job.output.slice(-60000), raw: job.raw.slice(-20000), stderr: job.stderr.slice(-8000),
     exit: job.exit, started: job.started, ended: job.ended,
   };
@@ -392,7 +433,8 @@ const server = http.createServer(async (req, res) => {
         let dbSize = 0;
         try { dbSize = fs.statSync(DB_SRC).size; } catch { /* yok */ }
         const running = [...jobs.values()].filter((j) => !j.ended).length;
-        return json(res, 200, { ok: true, version, dbExists: fs.existsSync(DB_SRC), dbSize, runningJobs: running, uptime: process.uptime() });
+        const attach = await probeAttach();
+        return json(res, 200, { ok: true, version, dbExists: fs.existsSync(DB_SRC), dbSize, runningJobs: running, attach: !!attach, uptime: process.uptime() });
       }
       if (req.method === "GET" && p === "/api/stats") return json(res, 200, stats());
       if (req.method === "GET" && p === "/api/export") {
@@ -418,7 +460,7 @@ const server = http.createServer(async (req, res) => {
       }
       if (req.method === "POST" && p === "/api/prompt") {
         const b = await readBody(req);
-        const job = startJob(b);
+        const job = await startJob(b);
         return json(res, 200, { jobId: job.id });
       }
       const jobMatch = p.match(/^\/api\/jobs\/(\d+)(\/kill)?$/);
