@@ -1,0 +1,14 @@
+{
+  "name": "opencode-dashboard",
+  "version": "1.0.0",
+  "description": "Local dashboard for opencode: token stats + one-click actions",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "license": "MIT"
+}
