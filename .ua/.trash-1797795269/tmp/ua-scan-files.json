@@ -1,0 +1,122 @@
+{
+  "scriptCompleted": true,
+  "contentDigest": "12f68113c954102c03fbea91b413344e3a1cb254b8f456c6409150378964f28d",
+  "excludePatterns": [],
+  "excludeAnalysisData": true,
+  "files": [
+    {
+      "path": ".github/workflows/pages.yml",
+      "language": "yaml",
+      "sizeLines": 32,
+      "fileCategory": "infra"
+    },
+    {
+      "path": "README.md",
+      "language": "markdown",
+      "sizeLines": 111,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "install-autostart.sh",
+      "language": "shell",
+      "sizeLines": 56,
+      "fileCategory": "script"
+    },
+    {
+      "path": "package.json",
+      "language": "json",
+      "sizeLines": 14,
+      "fileCategory": "config"
+    },
+    {
+      "path": "pages/app.js",
+      "language": "javascript",
+      "sizeLines": 196,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pages/data/stats.json",
+      "language": "json",
+      "sizeLines": 0,
+      "fileCategory": "config"
+    },
+    {
+      "path": "pages/index.html",
+      "language": "html",
+      "sizeLines": 81,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "pages/style.css",
+      "language": "css",
+      "sizeLines": 208,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "public/app.js",
+      "language": "javascript",
+      "sizeLines": 365,
+      "fileCategory": "code"
+    },
+    {
+      "path": "public/index.html",
+      "language": "html",
+      "sizeLines": 113,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "public/style.css",
+      "language": "css",
+      "sizeLines": 187,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "publish-stats.js",
+      "language": "javascript",
+      "sizeLines": 34,
+      "fileCategory": "code"
+    },
+    {
+      "path": "server.js",
+      "language": "javascript",
+      "sizeLines": 508,
+      "fileCategory": "code"
+    },
+    {
+      "path": "stats.js",
+      "language": "javascript",
+      "sizeLines": 184,
+      "fileCategory": "code"
+    },
+    {
+      "path": "uninstall-autostart.sh",
+      "language": "shell",
+      "sizeLines": 8,
+      "fileCategory": "script"
+    }
+  ],
+  "totalFiles": 15,
+  "filteredByIgnore": 0,
+  "estimatedComplexity": "small",
+  "failures": [],
+  "stats": {
+    "filesScanned": 15,
+    "byCategory": {
+      "infra": 1,
+      "docs": 1,
+      "script": 2,
+      "config": 2,
+      "code": 5,
+      "markup": 4
+    },
+    "byLanguage": {
+      "yaml": 1,
+      "markdown": 1,
+      "shell": 2,
+      "json": 2,
+      "javascript": 5,
+      "html": 2,
+      "css": 2
+    }
+  }
+}

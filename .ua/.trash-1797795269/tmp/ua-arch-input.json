@@ -1,0 +1,351 @@
+{
+ "fileNodes": [
+  {
+   "id": "file:publish-stats.js",
+   "type": "file",
+   "name": "publish-stats.js",
+   "filePath": "publish-stats.js",
+   "summary": "stats.js'teki writePublicStats ile GitHub Pages için pages/data/stats.json verisini üreten CLI betiği; --push bayrağı verildiğinde üretilen dosyayı git ile commit edip push eder.",
+   "tags": [
+    "cli",
+    "entry-point",
+    "yayinlama",
+    "otomasyon"
+   ]
+  },
+  {
+   "id": "file:server.js",
+   "type": "file",
+   "name": "server.js",
+   "filePath": "server.js",
+   "summary": "Dashboard'un HTTP sunucusu ve uygulama giriş noktası: public/ klasörünü servis eder, JSON API (sağlık, istatistik, model, proje, iş uç noktaları) üzerinden opencode süreçlerini iş olarak çalıştırır, GitHub'daki 'opencode' etiketli issue'ları izler ve Pages istatistiklerini otomatik yayınlar.",
+   "tags": [
+    "entry-point",
+    "api-handler",
+    "sunucu",
+    "job-runner",
+    "otomasyon"
+   ]
+  },
+  {
+   "id": "file:stats.js",
+   "type": "file",
+   "name": "stats.js",
+   "filePath": "stats.js",
+   "summary": "opencode'un SQLite veritabanından kullanım istatistiklerini üreten çekirdek modül: günlük/model/proje kırılımlı toplamlar, gün-saat ısı haritası ve son oturumları hesaplar; Pages için gizliliği temizlenmiş (scrub edilmiş) stats.json yayını da burada yapılır.",
+   "tags": [
+    "data-model",
+    "sqlite",
+    "aggregation",
+    "utility"
+   ]
+  },
+  {
+   "id": "pipeline:.github/workflows/pages.yml",
+   "type": "pipeline",
+   "name": "pages.yml",
+   "filePath": ".github/workflows/pages.yml",
+   "summary": "main dalına pages/ dizininde değişiklik içeren bir push yapıldığında veya manuel tetiklendiğinde (workflow_dispatch) pages/ klasörünü GitHub Pages'e yayınlayan CI/CD iş akışı. Resmî GitHub Pages aksiyonlarını (checkout, configure-pages, upload-pages-artifact, deploy-pages) kullanan tek işli bir dağıtım hattıdır.",
+   "tags": [
+    "ci-cd",
+    "deployment",
+    "github-pages",
+    "otomasyon",
+    "dağıtım-hattı"
+   ]
+  },
+  {
+   "id": "document:README.md",
+   "type": "document",
+   "name": "README.md",
+   "filePath": "README.md",
+   "summary": "Projenin genel bakış dokümanı: lokal panel (http://127.0.0.1:8787) ve GitHub Pages + issue watcher akışını, kurulum adımlarını, istatistik/kontrol özelliklerini, ortam değişkenlerini ve API uç noktalarını açıklar. launchd ile otomatik başlatma ve iki katmanlı otomatik güncelleme mekanizmasını belgeler.",
+   "tags": [
+    "documentation",
+    "entry-point",
+    "overview",
+    "api",
+    "kurulum"
+   ]
+  },
+  {
+   "id": "file:install-autostart.sh",
+   "type": "file",
+   "name": "install-autostart.sh",
+   "filePath": "install-autostart.sh",
+   "summary": "macOS launchd LaunchAgent plist dosyaları üreterek sunucuyu (panel + issue watcher) oturum açılışında otomatik başlatan ve Pages'i saatte bir güncelleyen kurulum betiği. Eski servisleri bootout ile kaldırıp bootstrap ile yeniden yükler; logları ~/Library/Logs/opencode-dashboard altına yazar.",
+   "tags": [
+    "script",
+    "deployment",
+    "launchd",
+    "macos",
+    "otomatik-baslatma"
+   ]
+  },
+  {
+   "id": "config:package.json",
+   "type": "config",
+   "name": "package.json",
+   "filePath": "package.json",
+   "summary": "Proje manifesti: ESM (type: module) olarak sunulan paketin adını, sürümünü ve 'npm start' ile server.js'i çalıştıran başlatma betiğini tanımlar. Node.js >= 22.5 şartı (node:sqlite için) engines alanında belirtilmiş; harici bağımlılık yok.",
+   "tags": [
+    "configuration",
+    "build-system",
+    "nodejs",
+    "manifest"
+   ]
+  },
+  {
+   "id": "file:uninstall-autostart.sh",
+   "type": "file",
+   "name": "uninstall-autostart.sh",
+   "filePath": "uninstall-autostart.sh",
+   "summary": "install-autostart.sh ile kurulan iki launchd servisini (server ve publish) bootout ile durdurup LaunchAgents plist dosyalarını silen kaldırma betiği.",
+   "tags": [
+    "script",
+    "deployment",
+    "launchd",
+    "macos",
+    "kaldirma"
+   ]
+  },
+  {
+   "id": "file:pages/app.js",
+   "type": "file",
+   "name": "app.js",
+   "filePath": "pages/app.js",
+   "summary": "GitHub Pages salt-okunur yüzeyinin istemci JavaScript'i: data/stats.json'u fetch edip kartları, SVG grafikleri ve ısı haritasını çizer; butonlar üzerinden önceden doldurulmuş GitHub issue'ları açarak Mac'teki watcher'a komut iletir.",
+   "tags": [
+    "dashboard",
+    "visualization",
+    "event-handler",
+    "github-issues"
+   ]
+  },
+  {
+   "id": "config:pages/data/stats.json",
+   "type": "config",
+   "name": "stats.json",
+   "filePath": "pages/data/stats.json",
+   "summary": "GitHub Pages yüzeyine yayınlanan istatistik veri anlık görüntüsü; totals, daily, models, projects, heatmap ve updatedAt üst düzey anahtarlarını içerir ve pages/app.js tarafından fetch edilir.",
+   "tags": [
+    "configuration",
+    "data-snapshot",
+    "dashboard"
+   ]
+  },
+  {
+   "id": "file:pages/index.html",
+   "type": "file",
+   "name": "index.html",
+   "filePath": "pages/index.html",
+   "summary": "GitHub Pages salt-okunur panelinin HTML iskeleti: kart alanı, günlük grafik, donut, ısı haritası ve projeler tablosu ile komut gönderme / model değiştirme / hızlı komut panellerini barındırır; script ve link etiketleriyle app.js ve style.css'i yükler.",
+   "tags": [
+    "markup",
+    "entry-point",
+    "dashboard",
+    "frontend"
+   ]
+  },
+  {
+   "id": "file:pages/style.css",
+   "type": "file",
+   "name": "style.css",
+   "filePath": "pages/style.css",
+   "summary": "GitHub Pages yüzeyinin koyu tema CSS'i: :root CSS değişkenleriyle renk paleti tanımlar; sticky header, panel, kart, tablo, grafik ve ısı haritası stillerini içerir.",
+   "tags": [
+    "styling",
+    "dark-theme",
+    "css-variables",
+    "frontend"
+   ]
+  },
+  {
+   "id": "file:public/app.js",
+   "type": "file",
+   "name": "app.js",
+   "filePath": "public/app.js",
+   "summary": "server.js'in sunduğu lokal dashboard'un istemci JavaScript'i: /api/* uç noktalarından istatistik, sağlık, ayar ve model verilerini çeker; prompt'u runner'a gönderip iş çıktısını periyodik yoklar, varsayılan modeli değiştirir ve projeleri terminalde açar.",
+   "tags": [
+    "dashboard",
+    "api-client",
+    "visualization",
+    "event-handler"
+   ]
+  },
+  {
+   "id": "file:public/index.html",
+   "type": "file",
+   "name": "index.html",
+   "filePath": "public/index.html",
+   "summary": "Lokal panelin HTML iskeleti: istatistik sütunu (kartlar, günlük grafik, donut, ısı haritası, projeler ve son oturumlar tabloları) ile kontrol sütununu (model değiştirme, prompt runner, proje listesi) barındırır; app.js ve style.css'i yükler.",
+   "tags": [
+    "markup",
+    "entry-point",
+    "dashboard",
+    "frontend"
+   ]
+  },
+  {
+   "id": "file:public/style.css",
+   "type": "file",
+   "name": "style.css",
+   "filePath": "public/style.css",
+   "summary": "Lokal panelin koyu tema CSS'i: pages/style.css ile aynı :root değişken paletini ve tasarım dilini paylaşır; runner iş durumu, canlı çıktı penceresi ve proje listesi gibi panele özgü stilleri ekler.",
+   "tags": [
+    "styling",
+    "dark-theme",
+    "css-variables",
+    "frontend"
+   ]
+  }
+ ],
+ "importEdges": [
+  {
+   "source": "file:publish-stats.js",
+   "target": "file:stats.js",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7,
+   "recoveredFromImportMap": true
+  },
+  {
+   "source": "file:server.js",
+   "target": "file:stats.js",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7,
+   "recoveredFromImportMap": true
+  }
+ ],
+ "allEdges": [
+  {
+   "source": "pipeline:.github/workflows/pages.yml",
+   "target": "file:pages/index.html",
+   "type": "deploys",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "pipeline:.github/workflows/pages.yml",
+   "target": "file:pages/app.js",
+   "type": "deploys",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "pipeline:.github/workflows/pages.yml",
+   "target": "file:pages/style.css",
+   "type": "deploys",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "document:README.md",
+   "target": "file:server.js",
+   "type": "documents",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:README.md",
+   "target": "file:publish-stats.js",
+   "type": "documents",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:README.md",
+   "target": "file:install-autostart.sh",
+   "type": "documents",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:README.md",
+   "target": "file:uninstall-autostart.sh",
+   "type": "documents",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "config:package.json",
+   "target": "file:server.js",
+   "type": "configures",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "file:install-autostart.sh",
+   "target": "file:server.js",
+   "type": "depends_on",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "file:install-autostart.sh",
+   "target": "file:publish-stats.js",
+   "type": "depends_on",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "file:uninstall-autostart.sh",
+   "target": "file:install-autostart.sh",
+   "type": "depends_on",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "file:pages/app.js",
+   "target": "config:pages/data/stats.json",
+   "type": "depends_on",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "file:pages/index.html",
+   "target": "file:pages/app.js",
+   "type": "depends_on",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "file:pages/index.html",
+   "target": "file:pages/style.css",
+   "type": "depends_on",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "file:public/index.html",
+   "target": "file:public/app.js",
+   "type": "depends_on",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "file:public/index.html",
+   "target": "file:public/style.css",
+   "type": "depends_on",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "file:publish-stats.js",
+   "target": "file:stats.js",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7,
+   "recoveredFromImportMap": true
+  },
+  {
+   "source": "file:server.js",
+   "target": "file:stats.js",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7,
+   "recoveredFromImportMap": true
+  }
+ ]
+}

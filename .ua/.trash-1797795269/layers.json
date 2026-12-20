@@ -1,0 +1,52 @@
+[
+  {
+    "id": "layer:ui-local",
+    "name": "Lokal Panel Arayüzü",
+    "description": "server.js'in 127.0.0.1:8787 üzerinde sunduğu lokal dashboard'un istemci katmanı: /api/* uç noktalarından istatistik ve sağlık verilerini çekip grafikleri çizer, prompt runner ve model değiştirme kontrollerini sağlar.",
+    "nodeIds": [
+      "file:public/index.html",
+      "file:public/app.js",
+      "file:public/style.css"
+    ]
+  },
+  {
+    "id": "layer:ui-pages",
+    "name": "GitHub Pages Salt-Okunur Yüzeyi",
+    "description": "GitHub Pages'e yayınlanan salt-okunur panel: statik HTML/CSS/JS iskeleti ve pages/app.js'in fetch ettiği scrub edilmiş stats.json anlık görüntüsü üzerinden komutları GitHub issue'ları olarak iletir.",
+    "nodeIds": [
+      "file:pages/index.html",
+      "file:pages/app.js",
+      "file:pages/style.css",
+      "config:pages/data/stats.json"
+    ]
+  },
+  {
+    "id": "layer:backend",
+    "name": "Backend: Sunucu, İstatistik ve Yayınlama",
+    "description": "Uygulamanın çekirdek Node.js tarafı: HTTP sunucusu ve JSON API (server.js), opencode SQLite veritabanından istatistik toplayan modül (stats.js) ve Pages için stats.json üretip push eden CLI betiği (publish-stats.js).",
+    "nodeIds": [
+      "file:server.js",
+      "file:stats.js",
+      "file:publish-stats.js"
+    ]
+  },
+  {
+    "id": "layer:infrastructure",
+    "name": "Altyapı, Otomasyon ve CI/CD",
+    "description": "Dağıtım ve çalıştırma katmanı: macOS launchd ile sunucu/saatlik publish servislerini kuran ve kaldıran kabuk betikleri ile pages/ klasörünü GitHub Pages'e dağıtan GitHub Actions iş akışı.",
+    "nodeIds": [
+      "file:install-autostart.sh",
+      "file:uninstall-autostart.sh",
+      "pipeline:.github/workflows/pages.yml"
+    ]
+  },
+  {
+    "id": "layer:config-docs",
+    "name": "Proje Yapılandırması ve Dokümantasyon",
+    "description": "Proje manifesti ve genel bakış dokümanı: ESM paket tanımıyla 'npm start' giriş noktasını belirleyen package.json; kurulum, API uç noktaları ve otomatik güncelleme akışını açıklayan README.",
+    "nodeIds": [
+      "config:package.json",
+      "document:README.md"
+    ]
+  }
+]

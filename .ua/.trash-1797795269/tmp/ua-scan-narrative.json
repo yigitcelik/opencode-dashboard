@@ -1,0 +1,6 @@
+{
+  "name": "opencode-dashboard",
+  "description": "opencode kullanımını görselleştiren ve komut göndermeyi sağlayan, harici bağımlılığı olmayan yerel dashboard: token istatistikleri ve tek tıkla aksiyonlar sunar. GitHub Pages üzerinden salt-okunur istatistikler yayınlar; Mac'te çalışan watcher, açılan GitHub issue'larını yakalayarak opencode'a komut iletir.",
+  "languages": ["css", "html", "javascript", "json", "markdown", "shell", "yaml"],
+  "frameworks": ["GitHub Actions"]
+}

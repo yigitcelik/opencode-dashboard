@@ -1,0 +1,96 @@
+{
+  "nodes": [
+    {
+      "id": "document:README.md",
+      "type": "document",
+      "name": "README.md",
+      "summary": "Projenin genel bakış dokümanı: lokal panel (http://127.0.0.1:8787) ve GitHub Pages + issue watcher akışını, kurulum adımlarını, istatistik/kontrol özelliklerini, ortam değişkenlerini ve API uç noktalarını açıklar. launchd ile otomatik başlatma ve iki katmanlı otomatik güncelleme mekanizmasını belgeler.",
+      "tags": ["documentation", "entry-point", "overview", "api", "kurulum"],
+      "complexity": "moderate",
+      "languageNotes": "README, Pages butonlarının GitHub issue açması ve Mac'teki watcher'ın bu issue'ları yakalayıp opencode komutu çalıştırması şeklindeki asenkron komut akışını şemayla anlatıyor."
+    },
+    {
+      "id": "file:install-autostart.sh",
+      "type": "file",
+      "name": "install-autostart.sh",
+      "summary": "macOS launchd LaunchAgent plist dosyaları üreterek sunucuyu (panel + issue watcher) oturum açılışında otomatik başlatan ve Pages'i saatte bir güncelleyen kurulum betiği. Eski servisleri bootout ile kaldırıp bootstrap ile yeniden yükler; logları ~/Library/Logs/opencode-dashboard altına yazar.",
+      "tags": ["script", "deployment", "launchd", "macos", "otomatik-baslatma"],
+      "complexity": "moderate",
+      "languageNotes": "POSIX sh betiği, heredoc ile iki plist üretiyor: KeepAlive ile sürekli çalışan server servisi ve StartInterval=3600 ile saatlik çalışan publish servisi. PATH, node/gh/opencode'un bulunduğu dizinler dinamik çözümlenerek kuruluyor."
+    },
+    {
+      "id": "config:package.json",
+      "type": "config",
+      "name": "package.json",
+      "summary": "Proje manifesti: ESM (type: module) olarak sunulan paketin adını, sürümünü ve 'npm start' ile server.js'i çalıştıran başlatma betiğini tanımlar. Node.js >= 22.5 şartı (node:sqlite için) engines alanında belirtilmiş; harici bağımlılık yok.",
+      "tags": ["configuration", "build-system", "nodejs", "manifest"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:uninstall-autostart.sh",
+      "type": "file",
+      "name": "uninstall-autostart.sh",
+      "summary": "install-autostart.sh ile kurulan iki launchd servisini (server ve publish) bootout ile durdurup LaunchAgents plist dosyalarını silen kaldırma betiği.",
+      "tags": ["script", "deployment", "launchd", "macos", "kaldirma"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "document:README.md",
+      "target": "file:server.js",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:publish-stats.js",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:install-autostart.sh",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:uninstall-autostart.sh",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:package.json",
+      "target": "file:server.js",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:install-autostart.sh",
+      "target": "file:server.js",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:install-autostart.sh",
+      "target": "file:publish-stats.js",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:uninstall-autostart.sh",
+      "target": "file:install-autostart.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    }
+  ]
+}

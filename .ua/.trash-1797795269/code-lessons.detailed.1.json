@@ -1,0 +1,334 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-20T12:00:00.000Z",
+  "files": {
+    "README.md": {
+      "overview": "Projenin giriş belgesi: opencode-dashboard'un ne olduğunu, nasıl kurulup çalıştırıldığını ve iki yüzeyli (lokal panel + GitHub Pages) mimarisini anlatır. Turun 1. adımında okunduğu gibi, bu dosya turun tamamının çatısını kurar — lokal panel gerçek zamanlı veri ve doğrudan aksiyon sunarken, Pages salt-okunur istatistikler yayınlar ve butonları GitHub issue üzerinden watcher'a komut iletir. Ayrıca ortam değişkenleri, API uç noktaları ve iki katmanlı otomatik güncelleme mekanizmasının sözleşmesini belgeler.",
+      "sections": [
+        {
+          "title": "İki yüzeyli tanıtım",
+          "lineRange": [1, 8],
+          "explanation": "README, projeyi tek cümleyle tanımlayıp iki erişim yüzeyini net biçimde ayırır: `http://127.0.0.1:8787` adresindeki lokal panel (gerçek zamanlı istatistik + doğrudan aksiyon) ve herkese açık GitHub Pages sitesi. Pages tarafındaki kritik tasarım sırrı burada verilir: butonlar doğrudan komut çalıştırmaz, önceden doldurulmuş bir **GitHub issue** açar; Mac'te çalışan watcher bu issue'ları yakalayıp opencode'a iletir, sonucu yorum olarak yazar ve issue'yu kapatır. Bu ayrım, turun ilerleyen adımlarında (özellikle Step 6 ve 8) göreceğiniz tüm mimarinin özetidir.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Kurulum ve gereksinimler",
+          "lineRange": [10, 18],
+          "explanation": "`node server.js` (veya `npm start`) tek komutla hem paneli hem issue watcher'ı ayağa kaldırır. Gereksinimler listesi bilinçli olarak kısadır: Node.js >= 22.5 (`node:sqlite` yerleşik modülü için), macOS (Terminal entegrasyonu `osascript` üzerinden), `gh` CLI ve PATH'te bir `opencode`. 'Harici bağımlılık yok' ifadesi, Step 2'de package.json'da göreceğiniz boş dependency durumunun belgesel karşılığıdır.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Pages akışı ve issue komut formatı",
+          "lineRange": [20, 38],
+          "explanation": "ASCII şema, Pages butonundan issue'ya, oradan watcher'a ve opencode'a uzanan komut zincirini 60 saniyelik poll döngüsüyle gösterir. Issue gövdesindeki ```opencode kod bloğunun JSON komut sözleşmesi burada tanımlanır: `run` (serbest prompt), `summary`/`review`/`commit`/`agentsmd` gibi hazır aksiyonlar ve `model` değiştirme. Son madde gizlilik sözleşmesidir: oturum başlıkları ve tam yollar Pages'e yayınlanmaz, yalnızca aggregate veriler paylaşılır — bu kuralı Step 4'te stats.js içindeki scrub kodunda somut olarak göreceksiniz.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Özellikler: istatistikler ve kontroller",
+          "lineRange": [40, 57],
+          "explanation": "Özellik listesi, arayüzün iki sütununu (istatistikler ve kontroller) birebir önceden anlatır: token/maliyet kartları, 30 günlük yığılmış grafik, model donut'u, 90 günlük gün×saat ısı haritası, proje toplamları ve son oturumlar. Kontrol tarafında 'Model değiştir'in config dosyasına cerrahi müdahalesi (yalnızca `model` ve `small_model` alanları), prompt runner'ın hazır komut çipleri ve `opencode -c` / `--session` ile terminalde oturum devam ettirme sayılır. public/index.html ve app.js'i okurken bu maddelerin karşılığını arayüzde arayın.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Çalışma mantığı: attach modu",
+          "lineRange": [59, 63],
+          "explanation": "Bu bölüm, macOS TCC'nin `~/Desktop` gibi korunan klasörlerde `opencode run`'ı takabilmesi sorununa verilen pratik cevabı anlatır: çalışan bir opencode sunucusu varsa (varsayılan `127.0.0.1:4096`) komutlar `--attach` ile ona gönderilir, yoksa `--pure` ile bağımsız süreç olarak çalıştırılır. server.js'teki `probeAttach`/`startJobInner` kodu bu iki modun tam implementasyonudur.",
+          "tourOrder": 1
+        },
+        {
+          "title": "İki katmanlı otomatik güncelleme",
+          "lineRange": [65, 80],
+          "explanation": "Dashboard'un kendini taze tutma stratejisi iki katmana ayrılır: (1) sunucu içinde `PUBLISH_INTERVAL` dakikada bir istatistik yeniden üretilir ve **gerçekten değişen veri varsa** (salt `updatedAt` sayılmaz) commit+push edilir; (2) launchd, sunucuyu `KeepAlive` ile oturum açılışında başlatıp ayrıca saatlik bağımsız publish çalıştırır. Blok alıntıdaki 'Neden ~/src altında?' notu önemli bir macOS gotiğini belgeler: TCC, launchd ile başlatılan süreçlerin `~/Desktop`'a erişimini engellediği için repo `~/src`'e taşınmış, Desktop yolu symlink bırakılmıştır.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Ortam değişkenleri ve API tablosu",
+          "lineRange": [82, 105],
+          "explanation": "İki tablo, sunucunun yapılandırma ve arayüz sözleşmesini listeler. Ortam değişkenleri (`PORT`, `PROJECTS_ROOT`, `OPENCODE_ATTACH`, `WATCH_INTERVAL`, `PUBLISH_INTERVAL`) server.js'in başındaki sabitlere doğrudan karşılık gelir; `PUBLISH_INTERVAL=off` gibi sentinel değerlere dikkat edin. API tablosu ise Step 3'te okuyacağınız HTTP route'larının tamamını önden verir: health/stats/export/models/config okumaları, model/prompt/terminal/publish POST'ları ve `GET /api/jobs/:id` iş yoklaması.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Notlar ve güvenlik",
+          "lineRange": [106, 111],
+          "explanation": "Kapanış notları güvenlik duruşunu özetler: sunucu yalnızca loopback adresini dinler, API anahtarı servis etmez ve veritabanına yalnızca okunur kopya üzerinden erişilir (bu, stats.js'teki `withDb` kopyalama desenidir). Ayrıca iki uyarı vardır: `--auto` bayrağı opencode'un tüm izinlerini otomatik onaylar, attach modunda 'Durdur' ise yalnızca bağdaştırıcıyı koparır — oturum sunucuda çalışmaya devam edebilir.",
+          "tourOrder": 1
+        }
+      ]
+    },
+    "package.json": {
+      "overview": "Projenin minimal manifesti: paketi ESM (`type: module`) olarak işaretler, `npm start` betiğiyle server.js'i giriş noktası yapar ve `engines` alanıyla Node.js >= 22.5 şartını belgeler. Harici bağımlılık içermemesi, tüm uygulamanın yalnızca Node.js standart kütüphanesiyle yazıldığının kanıtıdır — turun 2. adımının 'kurulumu basit' iddiasının teknik temeli budur.",
+      "sections": [
+        {
+          "title": "Paket kimliği ve ESM modu",
+          "lineRange": [1, 6],
+          "explanation": "`name`, `version` ve `description` standart kimlik alanlarıdır; asıl kritik olan `type: \"module\"` alanıdır: tüm .js dosyalarını CommonJS yerine ES modülü olarak yorumlatır, böylece projede `import`/`export` sözdizimi `require`/`module.exports`'ın yerini alır. `main: \"server.js\"` da paketin gerçek giriş noktasını işaret eder. `dependencies`/`devDependencies` alanlarının tamamen yokluğu, projenin sıfır harici bağımlılıkla yaşadığını manifest düzeyinde ilan eder.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Start betiği ve Node sürüm sözleşmesi",
+          "lineRange": [7, 14],
+          "explanation": "`scripts.start` tek satırdan ibaret: `node server.js`. `engines.node: \">=22.5\"` ise bir sözleşmedir — npm kurulumda bunu zorunlu kılmasa da beklenen sürümü belgeler; buradaki 22.5 tabanı rastgele değildir, proje SQLite okumak için Node'un yerleşik deneysel modülü `node:sqlite`'a güvenir ve bu modül ancak söz konusu sürümde kullanılabilir durumdadır. `license: \"MIT\"` ile paket açık kaynak lisansını taşır.",
+          "tourOrder": 2
+        }
+      ]
+    },
+    "server.js": {
+      "overview": "Uygulamanın kalbi ve tek gerçek giriş noktası: public/ klasörünü statik olarak sunan, JSON API uç noktaları sağlayan bir HTTP sunucusu kurar; opencode süreçlerini 'iş' (job) olarak çalıştırır, GitHub'daki 'opencode' etiketli issue'ları izleyen watcher'ı ve Pages istatistiklerinin periyodik yayını aynı süreç içinde yürütür. stats.js'ten gelen saf veri fonksiyonlarını tüketip HTTP/istemci katmanına bağladığı için grafiğin en yüksek fan-out'lu kod dosyasıdır. Turda hem 3. adım (genel yapı) hem 6. adım (issue watcher) doğrudan bu dosyayı okur.",
+      "sections": [
+        {
+          "title": "İçe aktarmalar ve sabitler",
+          "lineRange": [1, 16],
+          "explanation": "Tüm modül Node'un yerleşik modüllerinden gelir (`node:http`, `node:fs`, `node:child_process` vb.) — package.json'daki sıfır bağımlılık iddiası burada doğrulanır. stats.js'ten `stats`, `writePublicStats`, `withDb`, `dayKey` ve `DB_SRC` içeri alınır. `HOST` sabit olarak `127.0.0.1` tutulur (sunucu asla dışarıya açılmaz), `PORT` ise `PORT` ortam değişkeniyle ezilebilir varsayılan 8787'dir. `CONFIG_PATH` opencode'un kullanıcı ayarını, `PROJECTS_ROOT` proje listenin okunduğu kökeyi (`~/Desktop/github`) tanımlar; `__dirname`, ESM altında `import.meta.url` üzerinden elle hesaplanır.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Temel yardımcılar: kabuk, JSON, gövde, config",
+          "lineRange": [18, 71],
+          "explanation": "Dört küçük yardımcı tüm sunucunun temelini atar. `run()`, bir komutu `spawn` ile çalıştırıp stdout'u resolve eden Promise sarmalayıcısıdır; 90 saniyelik timeout'ta süreci öldürür ve hata mesajını 400 karakterle sınırlar. `json()` yanıtları `Cache-Control: no-store` ile döner (panelin bayat veri görmemesi için). `readBody()` istek gövdesini 256 KB ile sınırlayıp JSON parse eder — kötü niyetli/bozuk isteklere karşı basit bir savunma. `stripJsonc()` yorum satırlarını ve trailing virgülleri temizleyerek `opencode.jsonc` dosyasını düz JSON'a çevirir; `readConfig()` önce `.jsonc`, yoksa `.json` yolunu dener ve parse hatasında `null` döner.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Model listesi ve varsayılan model değişimi",
+          "lineRange": [73, 117],
+          "explanation": "`listModels()` önce 5 dakikalık bellek önbelleğine (`modelsCache`) bakar, yoksa `opencode models` komutunu çalıştırır; komut 15 saniyede sonuç vermezse veya hata verirse config dosyasındaki `provider.*.models` anahtarlarından üretilen `modelsFromConfig()` yedeğine düşer — dışa bağımlı bir komuta karşı zarif bir fallback deseni. `setDefaultModel()` dikkat çeken bir 'cerrahi düzenleme' örneğidir: JSON'u parse edip yeniden yazmak yerine, dosya içeriğinde yalnızca `\"model\"` ya da `\"small_model\"` satırını regex ile yerinde değiştirir; böylece jsonc dosyasının yorumları ve geri kalan tüm içeriği bozulmadan korunur. Model adı `/^[\\w.\\-]+\\/[\\w.\\-]+$/` kalıbıyla doğrulanır.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Proje listesi ve terminal açma",
+          "lineRange": [119, 157],
+          "explanation": "`listProjects()` iki kaynağı birleştirir: `PROJECTS_ROOT` altındaki dizinler ve opencode veritabanındaki `session.directory` değerleri (`withDb` üzerinden; veritabanı okunamazsa try/catch sessizce klasör listesine düşer). Böylece kök dışındaki projeler de oturum geçmişinden yakalanır. `openTerminal()` ise macOS'a özgü bir köprüdür: AppleScript betiği üretip `osascript` ile Terminal uygulamasında `cd <dir> && opencode` komutu çalıştırır; `mode` değerine göre `opencode -c` (son oturumu devam) veya `opencode --session <id>` kullanır. sessionId regex ile doğrulanarak AppleScript içerisine enjeksiyon engellenir, `appleEsc()` tırnak/ters bölü kaçışlarını üstlenir.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Prompt iş motoru: attach, job, JSON akışı",
+          "lineRange": [159, 270],
+          "explanation": "En karmaşık blok, prompt'ları arka plan işine çeviren motordur. `probeAttach()`, `OPENCODE_ATTACH` ile verilen opencode sunucusuna 500 ms timeout'lu GET atıp 15 saniyelik sonuç önbelleği (`attachProbe`) tutar. `startJob()` girdileri doğruladıktan sonra probe sonucuna göre `startJobInner()`a devreder: attach varsa `--attach <url> --pure` (ve gerekirse `--dir`), yoksa MCP istenmiyorsa salt `--pure` argümanları kurulur; 10 dakikalık guard timeout işi otomatik öldürür. İş nesnesi `jobs` Map'inde tutulur; stdout satır satır NDJSON olarak parse edilir — `text` olayları `output`a, `step_finish` maliyetleri not olarak, tanınmayanlar `raw`a yazılır ve `capAppend` her alanı 200 KB'ta sınırlar. `jobPublic()` istemciye sonsuz büyüklükte bellek göndermemek için alanları kırparak döner; 30 dakikadan eski bitmiş işler Map'ten temizlenir.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Pages yayını: yaz, değiştiyse push et",
+          "lineRange": [272, 297],
+          "explanation": "`publishPages()`, Step 7'deki publish-stats.js'in sunucu içi ikizidir: `writePublicStats()` ile `pages/data/stats.json` üretilir; fonksiyon `false` dönerse (veri gerçekten değişmediyse) hiçbir git işlemi yapılmaz. Döngüyü kırmak için ikinci bir emniyet daha vardır: `git status --porcelain` çıktısında `stats.json` görünmüyorsa commit denenmez. Değişiklik varsa commit + push yapılır ve `publishState` (son yayın zamanı + sayaç) güncellenir. `getRepoSlug()` origin URL'inden `owner/repo` çözüp önbelleğe alır.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Issue watcher: komut ayrıştırma ve işleme",
+          "lineRange": [299, 367],
+          "explanation": "Projenin en yaratıcı fikrinin çekirdeği. Watcher ayarları ortamdan okunur (`WATCH_ISSUES=off` ile kapatılabilir, varsayılan 60 sn) ve `watchState` izleme/durum sayaçlarını tutar. `QUICK_ISSUE_PROMPTS`, Pages butonlarının gönderdiği `summary`/`review`/`commit`/`agentsmd` eylemlerini tam prompt metinlerine eşler — istemci prompt taşımaz, yalnızca eylem adı yollar. `parseCommand()` issue gövdesindeki ```opencode kod bloğundaki JSON'u, o da yoksa düz JSON'u, o da yoksa ham metni `run` prompt'u olarak yorumlayan üç kademeli bir ayrıştırıcıdır. `processIssue()` komuta göre ya `setDefaultModel` ile modeli değiştirir ya da `startJob` ile işi başlatıp 3 dakikada bir 10 dakikalık deadline'a kadar yoklar (sleep 3000 döngüsü); sonucu kod bloğuna alınmış 30 KB'lık bir yorumla `gh issue close --comment` üzerinden yazar ve issue'yu kapatır.",
+          "tourOrder": 6
+        },
+        {
+          "title": "watchTick: 60 saniyelik yoklama döngüsü",
+          "lineRange": [369, 397],
+          "explanation": "`watchTick()` watcher'ın kalp atışıdır. `watchState.running` bayrağı eşzamanlı tick'leri engeller (bir önceki iş bitmeden yenisi başlamaz). İlk çalıştığında `gh label create` ile `opencode` etiketini oluşturur ('zaten var' hatası sessizce yutulur). Sonra `gh issue list` ile etiketli en fazla 10 açık issue çekilir ve her biri `processIssue`ya verilir; bir issue başarısız olursa hata mesajı yorum olarak yazılıp issue yine de kapatılır — böylece başarısız komutlar kuyrukta birikip tekrar tekrar işlenmez. Tüm hata yolları `watchState.lastError`da toplanır ki `/api/watch` durumu gösterilebilsin.",
+          "tourOrder": 6
+        },
+        {
+          "title": "HTTP sunucusu ve API route'ları",
+          "lineRange": [399, 491],
+          "explanation": "Tek bir `http.createServer` handler'ı if zinciriyle tüm API'yi yönlendirir: `GET /api/health` (opencode sürümü, DB boyutu, aktif iş sayısı, attach durumu), `/api/stats` ve `/api/export` (stats.js çıktısı), `/api/models`, `/api/config`, `POST /api/model`, `/api/projects`, `/api/sessions`, `POST /api/prompt`, regex ile eşleşen `/api/jobs/:id` (GET: durum, POST: kill), `POST /api/terminal`, `POST /api/publish`, `/api/watch` ve `POST /api/watch/run`. Bilinmeyen API yolu 404, API dışındaki non-GET istekler 405 döner. Statik servis için yol `path.normalize` edilip `PUBLIC_DIR.startsWith` kontrolüyle path traversal engellenir; dosyalar `createReadStream().pipe(res)` ile akıtılır ve MIME tablosu uzantılara göre Content-Type seçer. Handler'ı saran tek try/catch tüm hataları 400 + JSON gövdeye çevirir.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Açılış: dinleme, watcher ve yayın zamanlayıcıları",
+          "lineRange": [493, 508],
+          "explanation": "`server.listen(PORT, 127.0.0.1)` ile süreç resmen ayaklanır ve aynı süreçte üç zamanlayıcı kurulur: WATCH açıksa `watchTick()` hemen bir kez çalışır sonra `WATCH_INTERVAL` (varsayılan 60 sn) aralıkla tekrarlanır; `PUBLISH_MS` sıfırdan farklıysa ilk yayın 60 sn gecikmeyle tetiklenir ve `PUBLISH_INTERVAL` dakikada bir yinelenir. Bu, README'deki 'sunucu içi otomatik güncelleme' katmanının tam olarak doğduğu yerdir — launchd katmanı (Step 10) yalnızca bu süreci ayakta tutar.",
+          "tourOrder": 3
+        }
+      ]
+    },
+    "stats.js": {
+      "overview": "İstatistiklerin kalbi ve grafiğin en yüksek fan-in'li düğümü: opencode'un SQLite veritabanından toplam, günlük, model ve proje kırılımlarını, gün-saat ısı haritasını ve son oturumları hesaplayan saf veri modülüdür. Her iki yüzey de beslenmesini buradan alır — lokal panel `stats()` ham çıktısını kullanır, Pages ise aynı modülün scrub edilmiş `publicStats()`/`writePublicStats()` üretimiyle yayınlanır. Turun 4. adımı, verinin ham SQL'den yayına hazır JSON'a yolculuğunu bu fonksiyon hiyerarşisi üzerinden izler.",
+      "sections": [
+        {
+          "title": "Girişler ve veritabanı sabitleri",
+          "lineRange": [1, 7],
+          "explanation": "Modül yalnızca yerleşik `node:fs`, `node:os`, `node:path` ve kritik olan `node:sqlite`'ın `DatabaseSync` sınıfını içe aktarır — package.json'daki `engines: node >= 22.5` şartının somut gerekçesi bu satırdır. `DB_SRC`, opencode'un canlı veritabanının yolu (`~/.local/share/opencode/opencode.db`) olarak dışa aktarılır; server.js bu sabiti hem sağlık kontrolünde (DB varlığı/boyutu) hem watcher bağlantısında kullanır.",
+          "tourOrder": 4
+        },
+        {
+          "title": "withDb: okunur kopya üzerinden erişim deseni",
+          "lineRange": [9, 22],
+          "explanation": "README'nin 'veritabanına yalnızca okunur kopya üzerinden erişilir' ilkesinin implementasyonu: `withDb()` önce sistemin geçici klasöründe benzersiz bir dizin açar, ana veritabanını ve varsa WAL/SHM yan dosyalarını oraya kopyalar, sorguları kopya üzerinde çalıştırır ve `finally` blokyla bağlantıyı kapatıp geçici dizini recursive siler. Bu desen, opencode yazarken okuma yapmanın kilit/churn risklerini tamamen ortadan kaldırır — bedeli her istekte küçük bir dosya kopyalamadır. Fonksiyon, callback tabanlı olduğu için kaynak temizliği istemciye bırakılmaz.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Tarih ve model adı yardımcıları",
+          "lineRange": [24, 36],
+          "explanation": "`pad2`/`dayKey` milisaniyeyi `YYYY-AA-GG` biçiminde yerel tarih anahtarına çevirir; aynı `dayKey` hem günlük gruplamada hem `/api/export` dosya adında kullanılır, yani tek bir tarih biçimi sözleşmesi vardır. `modelString()` ise opencode'un model alanının üç olası biçimini (düz dize, JSON-string, `{providerID, id}` nesnesi) tek bir `provider/model` gösterimine normalize eder — veritabanı şemasındaki tarihsel çeşitliliği tek noktada yutan uyumluluk katmanıdır.",
+          "tourOrder": 4
+        },
+        {
+          "title": "stats(): mesajlardan günlük, model ve ısı haritası",
+          "lineRange": [38, 89],
+          "explanation": "Ana toplulaştırma fonksiyonu `withDb` içinde üç sorgu yapar: tüm `session` satırları, oturum başına mesaj sayıları ve son 90 günün mesajları. Mesaj döngüsünde her mesajın JSON `data` alanı parse edilir ve yalnızca `role === \"assistant\"` olanlar sayılır (token/maliyet gerçek harcamayı orada taşır). Her satır üç ayrı haritaya işlenir: `daily` (tarih anahtarlı input/output/reasoning/cost/mesaj toplamları), `models` (`provider/model` anahtarlı aynı kırılımlar) ve sabit boyutlu 7×24 `heatmap` dizisi (gün × saat hücrelerinde token, mesaj, maliyet). `tk.total ?? toplam` fallback'i, veritabanının eski satırlarında total alanı eksik olabileceği için yazılmış savunmacı bir satırdır.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Toplamlar ve proje bazlı SQL sorgusu",
+          "lineRange": [91, 122],
+          "explanation": "`totals` kart verileri iki farklı kaynaktan beslenir: oturum sayıları ve token/maliyet toplamları `session` tablosunun hazır aggregation kolonlarından döngüyle toplanırken, toplam mesaj sayısı ayrı bir `count(*)` sorgusundan gelir. `projects` ise tek bir SQL GROUP BY sorgusuyla üretilir: `session` LEFT JOIN `project` ile proje adı çözülür, `directory` bazında gruplanıp token toplamına göre azalan sıralanır; eşleşen `project` kaydı yoksa `path.basename(dir)` yedek isim olur. Ağır toplama işinin JavaScript yerine SQL'e devredilmesi dikkat çeken performans tercihidir.",
+          "tourOrder": 4
+        },
+        {
+          "title": "30 gün küpü, son oturumlar ve dönüş sözleşmesi",
+          "lineRange": [124, 153],
+          "explanation": "`dailyList` döngüsü, haritada yalnızca aktivite olan günlerin bulunması boşluğunu kapatır: bugünden 29 gün geriye her takvim günü için kayıt yoksa sıfırlı placeholder basar — böylece istemci eksik gün derdi olmadan 30 çubuk çizebilir. `recentSessions` son 20 oturumu `modelString` normalize etmesi ve `msgCounts` haritasından mesaj sayısı eklenerek zenginleştirir. Dönüş nesnesi (`totals, daily, models, projects, heatmap, recentSessions, lastActivity, updatedAt`) hem `/api/stats` hem publish akışının ortak veri sözleşmesidir; `updatedAt` her çağrıda tazelenir.",
+          "tourOrder": 4
+        },
+        {
+          "title": "publicStats: gizlilik temizliği (scrub)",
+          "lineRange": [155, 169],
+          "explanation": "Yayına çıkacak verinin mahremiyet sınırını tek fonksiyon tanımlar: `stats()` çıktısını alıp `recentSessions`'ı tamamen atar (oturum başlıkları ve oturum ID'leri ifşa olmaz) ve `projects` listesini `dir` tam yol alanı olmadan, yalnızca ad + toplamlarla yeniden haritalar. Geriye kalan totals/daily/models/heatmap zaten aggregate olduğu için kimlik taşımez. README'nin 'oturum başlıkları/tam yollar yayınlanmaz' sözü işte bu 15 satırla tutulur — scrub mantığının tek doğruluk kaynağı olması sayesinde istemcilerin filtre yazmasına gerek kalmaz.",
+          "tourOrder": 4
+        },
+        {
+          "title": "writePublicStats: değişim dedup ile dosya yazımı",
+          "lineRange": [171, 184],
+          "explanation": "Bu fonksiyon, README'deki 'gerçekten değişen bir veri varsa push edilir (salt updatedAt sayılmaz)' kuralının bekçisidir: mevcut stats.json'u okuyup her iki tarafta `updatedAt` alanını 0'a eşitleyerek JSON karşılaştırması yapar; farklılık yoksa dosyaya hiç dokunmadan `false` döner. Bu dedup olmasaydı her saat başı yalnızca zaman damgası değiştiği için gereksiz commit/push döngüleri ve Pages yeniden yayınlamaları üretilirdi. Dosya yoksa `mkdirSync(recursive)` ile dizin oluşturulup tam anlık görüntü yazılır ve `true` döner — çağıranlar (server.js ve publish-stats.js) push kararını bu boolean'a bağlar.",
+          "tourOrder": 4
+        }
+      ]
+    },
+    "public/index.html": {
+      "overview": "Lokal panelin statik iskeleti: server.js'in 127.0.0.1:8787 üzerinde servis ettiği tek sayfalık arayüzün DOM boşluklarını kurar. Solda istatistik sütunu (kartlar, günlük grafik, donut, ısı haritası, tablolar), sağda kontrol sütunu (model değiştirici, prompt runner, proje listesi) tanımlanır; tüm doldurma işi app.js'in sorumluluğundadır. Turun 5. adımı bu üçlüyü (HTML + JS + CSS) birlikte okuyarak 'sunucudan JSON çek → DOM'a çiz' kalıbının sade halini gösterir.",
+      "sections": [
+        {
+          "title": "Head ve üst bar",
+          "lineRange": [1, 25],
+          "explanation": "Belge `lang=\"tr\"` ile Türkçe işaretlenir; tek stylesheet `style.css`, tek script en alttan `app.js`'tir (harici framework yok). Favicon dikkat çekicidir: ayrı dosya yerine `data:image/svg+xml` içinde satır içi SVG ile ⚡ emojisi çizilir. Header'daki `header-right` grubu, app.js'in bağlayacağı üç aksiyon elemanını içerir: durum çipi (`#status-chip`), ↻ Yenile, 🌐 Pages'i güncelle butonları ve `/api/export` linki — bu dört eleman doğrudan API uç noktalarına karşılık gelir.",
+          "tourOrder": 5
+        },
+        {
+          "title": "İstatistik sütunu: kart ve grafik boşlukları",
+          "lineRange": [27, 61],
+          "explanation": "`<main>` içindeki `.stats-col`, app.js'in innerHTML ile dolduracağı kimliksiz kaplardan oluşur: `#cards` (özet kartlar), `#chart-daily` + `#daily-legend` (30 günlük yığılmış grafik), `#donut` + `#donut-legend` (model dağılımı), `#heatmap` (gün×saat) ve `#table-projects` / `#table-sessions` tabloları. HTML'in hiçbir veri bilmemesi bilinçli ayrılıktır: markup sabit, veri dinamik. `grid-2` sınıfı donut ve ısı haritasını yan yana koyar; bu düzen 900px altında CSS'te tek sütuna düşer.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Kontrol sütunu: model, prompt runner, projeler",
+          "lineRange": [63, 107],
+          "explanation": "`<aside class=\"controls-col\">` panelin 'yazma' yüzeyini taşır. Model panelinde iki `<select>` (`#model-select`, `#small-select`) ve uygulama/geri-yükleme butonları vardır. Prompt paneli textarea, hazır komut çipleri için `#quick-chips`, proje/model seçicileri, otomatik onay (`runner-auto`) ve MCP (`runner-mcp`) onay kutuları ile `#job-status` / `#job-output` çıktı alanlarını içerir — `auto` kutusunun etiketindeki 'dikkat' uyarısı README'deki `--auto` güvenliğiyle aynı mesajı verir. `#btn-kill` başta `hidden` gelir; yalnızca çalışan iş varsa app.js görünür yapar.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Toast konteyneri ve script yüklemesi",
+          "lineRange": [110, 113],
+          "explanation": "Kapanışta `#toasts` adlı sabit konumlu bir kap bırakılır; app.js'in `toast()` yardımcısı bildirim kutularını bu kaba ekleyip 4,2 saniyede kendi kendini siler. `<script src=\"app.js\">` bedenin sonunda, DOM elemanları hazır olduktan sonra yüklenir — böylece app.js tepedeki sorgusuz `$(...)` bağlamaları güvenle çalışır (defer/async gerekmez).",
+          "tourOrder": 5
+        }
+      ]
+    },
+    "public/app.js": {
+      "overview": "Lokal panelin tek istemci dosyası: /api/* uç noktalarından JSON çekip index.html'in boş kaplarına kartları, SVG grafikleri (çubuk, donut, ısı haritası) ve tabloları çizer; model değişimi, terminal açma ve prompt çalıştırma aksiyonlarını sunucuya POST eder. Turun 5. adımı özellikle `runPrompt → pollJob → loadStats` döngüsüne odaklanır: iş bittiğinde istatistiklerin kendiliğinden tazelenmesi, panelin 'canlı' hissinin kaynağıdır. Harici kütüphane olmadan, elle SVG string üretimiyle yazılmış olması dosyayı iyi bir vanilla-JS okuma parçası yapar.",
+      "sections": [
+        {
+          "title": "DOM, biçimlendirme ve fetch yardımcıları",
+          "lineRange": [1, 39],
+          "explanation": "İki tek-satırlık yardımcı dosyanın karakterini belirler: `$` = `querySelector` kısayolu, `esc` ise HTML'e enjekte edilen her dinamik değerin geçtiği kaçış fonksiyonu (innerHTML ile çalışmanın zorunlu güvenlik direği). `fmt` sayıları K/M/B kısaltmalarına, `fmtCost` doları 0.01 altına 4 haneye indirger; `timeAgo` Türkçe göreceli zaman ('az önce', 'dk önce') üretir. `api()` sarmalayıcısı her yanıtı JSON parse edip `!r.ok` durumunda sunucunun `error` mesajını fırlatır — tüm hata yolu tek noktadan normalize edilir. Global `state` nesnesi (stats, models, config, projects, jobTimer, jobId) ve `PALETTE` sekiz renk grafiklerde kullanılır.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Özet kartların çizimi",
+          "lineRange": [41, 56],
+          "explanation": "`renderCards`, totals nesnesinden altı kartlık sabit bir dizi kurar (toplam, girdi, çıktı, reasoning, cache, maliyet) ve her kartı `[etiket, değer, alt-bilgi, vurgulu mu]` dörtlüsü olarak şablonlar. İlk kart `accent` sınıfıyla işaretlenip CSS'te indigo çerçeve alır. Kart şablonunda ana değer `v` kaçışsız basılır çünkü `fmt`/`fmtCost` her zaman sayısal türetilmiş güvenli dize üretir; serbest metin içeren alt-bilgi satırı `s` ise `esc`'ten geçer — satır içi XSS hijyeni ayrımı buradadır.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Günlük grafik: elle SVG çubuklar",
+          "lineRange": [58, 94],
+          "explanation": "`drawDaily`, kütüphanesiz yığılmış bar grafiğin derslik örneğidir: genişliği konteynerden alır (`clientWidth`), 4 yatay ızgara çizgisi ve eksik etiketleri string olarak bir SVG'ye yazar, sonra her gün için girdi/çıktı/reasoning parçalarını yukarı doğru yığar (`y -= h` deseni). Her çubuğun içine `<title>` gömülü olduğu için tarayıcının yerleşik tooltip'i gün detayını gösterir; ayrıca her çubuğun üstüne binen şeffaf bir dikdörtgen, fareyle tam isabet gerekmeyen geniş bir hover alanı ve beş satırlık zengin tooltip taşır. `if (i % 5 === 0)` ile etiket seyreltmesi, 30 x-etiketinin üst üste binmesini önler; `esc(tt)` tooltip metnindeki `&` karakterini XML'de bozulmaktan korur.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Donut ve ısı haritası çizimleri",
+          "lineRange": [96, 142],
+          "explanation": "`drawDonut` ilk 7 modeli alır, kalanını `diger (n)` tek dilimine toplar (legend patlamasını sınırlayan kırpma stratejisi) ve her dilimi iki ark (`A` komutu) + iki çizgiden oluşan SVG path dizesiyle çizer; `large` bayrağı 180°'den büyük dilimlerin doğru kavislenmesini sağlar, ortadaki `<text>` toplamı basar. `drawHeatmap` ise 7×24 tabloyu CSS grid span'larıyla örer; hücre opaklığı `Math.sqrt(c.t / max)` karekök ölçeğiyle hesaplanır — doğrusal ölçek küçük değerleri görünmez kılacağı için standart ısı-haritası numarasıdır. Renk, style.css'teki `--accent` indigo'nun rgba karşılığıdır.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Proje ve oturum tabloları",
+          "lineRange": [144, 159],
+          "explanation": "`renderTables` iki tabloyu innerHTML ile kurar: projelerde ilk 12 satır gösterilir (uzun liste başlığı ellipsis ile kırpılır), son oturumlarda 20 satırın tamamı. Her oturum satırındaki '▶ Devam' butonu `data-resume`/`data-dir` niteliklerini taşır ve çizimden hemen sonra event delegation yerine doğrudan `addEventListener` ile bağlanır — innerHTML yeniden yazıldığında eski dinleyiciler elemanlarla birlikte çöpe gittiği için bu yeniden-bağlama deseni gereklidir. Buton tıklaması `resumeSession(dir, id)` ile `/api/terminal` POST'una bağlanır.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Kontroller: model seçiciler, config, proje listesi",
+          "lineRange": [161, 222],
+          "explanation": "`fillSelect`, `provider/model` adlarını `/` ayracından kesip `optgroup`'larla sağlayıcı gruplarına dönüştürür — model listesi onlarca öğeyi geçince bu gruplama okunabilirliğin anahtarıdır. `loadModels` ve `loadConfig` sırasıyla `/api/models` ve `/api/config`'i global `state`'e yazıp seçicileri doldurur. `renderProjects` her proje satırına üç buton gömer: ⌨ terminalde aç (`mode: new`), ↩ son oturumu devam ettir (`mode: continue` → sunucuda `opencode -c`), ▶ prompt paneline yönlendir (seçiciyi ayarla + smooth scroll). `openTerminal` ortak POST yardımcısıdır; başarı/hata geri bildirimi toast ile verilir.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Prompt runner: çalıştır ve saniyede bir yokla",
+          "lineRange": [224, 291],
+          "explanation": "`QUICK` dizisi README'deki hazır komut çiplerinin karşılığıdır ve her çip kendi `auto` varsayılanını taşır (commit çipi `auto: true` gelir — prompt'un kendi 'ASLA .env commit etme' güvencesine güvenir). `runPrompt` formu toplayıp `/api/prompt` POST eder, dönen `jobId` ile 1 saniyelik `pollJob` interval'ını başlatır. `pollJob` her turda `/api/jobs/:id`den çıktıyı `<pre>`ye yazar ve `out.scrollTop = scrollHeight` ile terminal gibi otomatik aşağı kaydırır; durum emojisini `running/done/failed/killed/timeout` haritasından çözer. İş bittiğinde interval temizlenir, buton kilitleri açılır ve **`loadStats()` çağrılır** — turun 5. adımında vurgulanan döngü budur: komutun ürettiği token/maliyet birkaç saniye içinde panelden eksik olmaya başlar.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Sağlık göstergesi, loadStats ve boot sırası",
+          "lineRange": [293, 334],
+          "explanation": "`loadHealth` durum çipini `v<sureüm> · DB <boyut> MB · sunucuya bagli/yerel mod` biçiminde doldurur; hâlsizlikte çip kırmızıya döner. `loadStats` `/api/stats` çekip beş çizim fonksiyonunu (kartlar, günlük, donut, ısı haritası, tablolar) tek sırayla tetikler. `boot` bağımlılık sırasını doğru kurar: önce health, sonra config→models (models config'teki `current` değere ihtiyaç duyar), sonra projects, en son stats; ve iki kalıcı zamanlayıcı bırakır — istatistikler 60 sn, sağlık 30 sn'de bir tazelenir. Her aşama kendi try/catch'iyle sarılıdır: config okunamazsa istatistikler yine de çizilir.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Olay bağlamaları ve açılış",
+          "lineRange": [336, 365],
+          "explanation": "Dosyanın son bölümü HTML'deki butonları işlevlerine periler: Yenile, Pages'i güncelle (`POST /api/publish`, sonucu 'push edildi / zaten güncel' toast'ıyla), model listesini zorla yenile (`?refresh=1`), varsayılan model uygula (ana + küçük model için iki ayrı `POST /api/model`), Çalıştır/Durdur ve textarea'da Cmd/Ctrl+Enter kısayolu. `window.resize` dinleyicisi yalnızca günlük grafiği yeniden çizer (diğerleri viewBox ile kendi ölçeklenir). Son satırdaki `boot()` çağrısı her şeyi ayağa kaldırır — dosyanın gerçek giriş noktası budur.",
+          "tourOrder": 5
+        }
+      ]
+    },
+    "public/style.css": {
+      "overview": "Panelin tüm görsel dili: koyu tema paletini :root CSS değişkenleriyle tek yerde tanımlar, iki sütunlu grid düzenini, panel/kart/buton/ Grafik bileşenlerinin stillerini ve toast animasyonunu taşır. pages/style.css ile aynı tasarım dilini paylaştığı için turda 'iki yüzeyin ortak yüzü' olarak okunur. Harici framework yoktur; satır sayısını düşük tutan bu dosya modern CSS'in (grid, aspect-ratio, backdrop-filter) ekonomik kullanımına örnektir.",
+      "sections": [
+        {
+          "title": ":root ile tema değişkenleri",
+          "lineRange": [1, 14],
+          "explanation": "Tüm renkler `--bg`, `--panel`, `--border`, `--text`, `--dim` gibi semantik isimlerle tek blokta tanımlanır; geri kalan 170 satır yalnızca `var(--...)` kullanır. Bu, temayı tek noktadan değiştirilebilir kılmanın ötesinde app.js'teki `PALETTE` ile de anlamsal olarak hizalıdır: `--accent` (#6366f1) grafiklerin ilk rengi ve ısı haritasının opaklık rengidir. Palet koyu zemin (#0b0e14) + indigo vurgu + tatmin edici doygunlukla tipik bir developer-dashboard estetiği kurar.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Gövde, yapışkan header ve iki sütunlu grid",
+          "lineRange": [16, 58],
+          "explanation": "`body` sistem font yığınını (`-apple-system`...) kullanır — ek font indirilmez. `header` `position: sticky` + `backdrop-filter: blur(8px)` + yarı saydam arka planla kayan içerik üzerinde buzluk cam etkisi üretir. Ana düzen `main`'deki `grid-template-columns: minmax(0, 1fr) 370px` ifadesidir: istatistik sütunu esner, kontrol sütunu sabit 370px kalır. `minmax(0, 1fr)` detayı önemlidir — bunu yazmazsanız içindeki geniş tablolar/gridler sütunu zorlayıp sayfayı taşırır. 1100px altında düzen tek sütuna düşer; chip ve butonlar gibi küçük yeniden kullanılabilir parçalar da bu bölümde tanımlanır.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Paneller, kartlar, grafik ve tablo bileşenleri",
+          "lineRange": [60, 114],
+          "explanation": "`.panel` (yuvarlatılmış kenarlıklı kap), `.card` (auto-fit + minmax(140px,1fr) grid ile kendini yeniden saran kart ızgarası) ve `.grid-2` (donut+heatmap satırı, 900px altında tek sütun) arayüzün yapı taşlarıdır. `.card .v`'deki `font-variant-numeric: tabular-nums` sayıların eşit genişlikte basılmasını sağlayıp veriler yenilendikçe kartların titremesini önler — küçük ama ince bir detay. `#heatmap` tablosu `34px + repeat(24, 1fr)` gridiyle app.js'in ürettiği span'ları 7×24 matrise yerleştirir; hücrelerin kare kalması `aspect-ratio: 1` ile çözülür. Tablolarda sağ hizalı sayı sütunları (`.num`) ve ellipsis kırpma (`.ell`) ortak kalıptır.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Buton ve form dili",
+          "lineRange": [116, 167],
+          "explanation": "Tek `.btn` temeli üzerine varyantlar binar: `.primary` (dolgu indigo), `.danger` (kırmızı konturlu — Durdur butonu), `.ghost` (şeffaf), `.wide` (blok genişlik), `.small` (satır içi mini buton); bu bileşen dili pages yüzeyinde de aynen kullanılır. `select`/`textarea` koyu temaya uyarlanır (`font: inherit` ile form elemanlarının varsayılan sistem fontu düzeltmesi) ve `:focus`'ta indigo çerçeveye döner. `.output` bloğu iş çıktısı için tasarlanmıştır: `max-height: 260px` + `overflow: auto` monospace yığını, `white-space: pre-wrap` ile satır kırma — app.js'in `scrollTop` otomatik-kaydırma hilesi bu yapıda çalışır.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Proje listesi, toast bildirimleri ve animasyon",
+          "lineRange": [169, 187],
+          "explanation": "`.project-list` sabit yükseklikte (420px) kayan bir kutu olarak uzun proje listelerinin sayfayı uzatmasını engeller; her `.proj` satırında ad esneyip butonlar sabit kalır. `#toasts` sabit konumlu, sağ-altta yığılan bir bildirim katmanıdır (z-index: 100); `.toast` sol kenardaki 3px'lik renkli şeritle türünü (accent/ok/err) bildirir ve `@keyframes in` animasyonuyla 8px yukarı kayarak belirir — JS tarafındaki 4,2 saniyelik `setTimeout(el.remove())` bu geçişin giriş animasyonunun karşılığıdır.",
+          "tourOrder": 5
+        }
+      ]
+    },
+    "publish-stats.js": {
+      "overview": "Pages veri yayınının CLI betiği: stats.js'in writePublicStats fonksiyonuyla scrub edilmiş pages/data/stats.json'u üretir ve --push bayrağıyla bunu commit edip push eder. Turun 7. adımı bu dosyayı, Mac ile GitHub arasındaki tek veri sözleşmesi olan stats.json'un üretim hattı olarak konumlandırır; server.js içindeki publishPages (Step 3) aynı işin sunucu içi ikizidir ve launchd saatlik zamanlaması (Step 10) da bu betiği hedefler.",
+      "sections": [
+        {
+          "title": "Shebang, girişler ve kabuk yardımcısı",
+          "lineRange": [1, 20],
+          "explanation": "İlk satırdaki `#!/usr/bin/env node` dosyayı `./publish-stats.js` gibi doğrudan çalıştırılabilir kılar — launchd plist'lerinin çağırdığı form budur. Tek işe yarar içe aktarma stats.js'ten `writePublicStats`'tır: veri üretimi ve gizlilik scrub'ı tamamen stats.js'in sorumluluğunda kaldığı için betik kendisi hiçbir SQL veya filtre bilgisi taşımaz. `run()` yardımcısı server.js'teki versiyonun sadeleştirilmiş kopyasıdır: komutu `__dirname` çalışma dizininde spawn edip stdout'u resolve eder, sıfır olmayan exit code'u stderr mesajıyla reject eder; timeout yoktur çünkü betik tek seferlik çalışır.",
+          "tourOrder": 7
+        },
+        {
+          "title": "JSON üretimi ve --push akışı",
+          "lineRange": [22, 34],
+          "explanation": "Akış iki aşamalıdır. Önce `writePublicStats` çağrılır ve 'yazildi' ya da 'veri degismedi (updatedAt hariç)' logu basılır — `--push` verilmemişse iş burada biter (salt üretim modu). `--push` verilmişse değişim dedup'unun üç katmanı devreye girer: (1) `changed === false` ise `process.exit(0)` ile sessizce çıkılır, (2) `git add` sonrası `git status --porcelain` çıktısında `stats.json` yoksa yine çıkılır (örneğin içerik zaten commit edilmiş olabilir), (3) ancak gerçekten staged değişiklik varsa zaman damgalı mesajla commit + push yapılır. Bu emniyet katmanları, betik saatte bir otomatik çalıştırılırken boş commit geçmişinin birikmemesini garanti eder; push ise GitHub Actions Pages pipeline'ını (Step 9) tetikleyen son domino taşıdır.",
+          "tourOrder": 7
+        }
+      ]
+    }
+  }
+}

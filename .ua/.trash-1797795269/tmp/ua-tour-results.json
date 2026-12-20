@@ -1,0 +1,422 @@
+{
+  "scriptCompleted": true,
+  "entryPointCandidates": [
+    {
+      "id": "document:README.md",
+      "score": 5,
+      "name": "README.md",
+      "summary": "Projenin genel bakış dokümanı: lokal panel (http://127.0.0.1:8787) ve GitHub Pages + issue watcher akışını, kurulum adımlarını, istatistik/kontrol özelliklerini, ortam değişkenlerini ve API uç noktalarını açıklar. launchd ile otomatik başlatma ve iki katmanlı otomatik güncelleme mekanizmasını belgeler."
+    },
+    {
+      "id": "file:server.js",
+      "score": 4,
+      "name": "server.js",
+      "summary": "Dashboard'un HTTP sunucusu ve uygulama giriş noktası: public/ klasörünü servis eder, JSON API (sağlık, istatistik, model, proje, iş uç noktaları) üzerinden opencode süreçlerini iş olarak çalıştırır, GitHub'daki 'opencode' etiketli issue'ları izler ve Pages istatistiklerini otomatik yayınlar."
+    },
+    {
+      "id": "file:pages/app.js",
+      "score": 4,
+      "name": "app.js",
+      "summary": "GitHub Pages salt-okunur yüzeyinin istemci JavaScript'i: data/stats.json'u fetch edip kartları, SVG grafikleri ve ısı haritasını çizer; butonlar üzerinden önceden doldurulmuş GitHub issue'ları açarak Mac'teki watcher'a komut iletir."
+    },
+    {
+      "id": "file:public/app.js",
+      "score": 4,
+      "name": "app.js",
+      "summary": "server.js'in sunduğu lokal dashboard'un istemci JavaScript'i: /api/* uç noktalarından istatistik, sağlık, ayar ve model verilerini çeker; prompt'u runner'a gönderip iş çıktısını periyodik yoklar, varsayılan modeli değiştirir ve projeleri terminalde açar."
+    },
+    {
+      "id": "pipeline:.github/workflows/pages.yml",
+      "score": 2,
+      "name": "pages.yml",
+      "summary": "main dalına pages/ dizininde değişiklik içeren bir push yapıldığında veya manuel tetiklendiğinde (workflow_dispatch) pages/ klasörünü GitHub Pages'e yayınlayan CI/CD iş akışı. Resmî GitHub Pages aksiyonlarını (checkout, configure-pages, upload-pages-artifact, deploy-pages) kullanan tek işli bir dağıtım hattıdır."
+    }
+  ],
+  "fanInRanking": [
+    {
+      "id": "file:stats.js",
+      "fanIn": 4,
+      "name": "stats.js"
+    },
+    {
+      "id": "file:server.js",
+      "fanIn": 3,
+      "name": "server.js"
+    },
+    {
+      "id": "file:publish-stats.js",
+      "fanIn": 2,
+      "name": "publish-stats.js"
+    },
+    {
+      "id": "file:install-autostart.sh",
+      "fanIn": 2,
+      "name": "install-autostart.sh"
+    },
+    {
+      "id": "file:pages/app.js",
+      "fanIn": 2,
+      "name": "app.js"
+    },
+    {
+      "id": "file:pages/style.css",
+      "fanIn": 2,
+      "name": "style.css"
+    },
+    {
+      "id": "file:uninstall-autostart.sh",
+      "fanIn": 1,
+      "name": "uninstall-autostart.sh"
+    },
+    {
+      "id": "config:pages/data/stats.json",
+      "fanIn": 1,
+      "name": "stats.json"
+    },
+    {
+      "id": "file:pages/index.html",
+      "fanIn": 1,
+      "name": "index.html"
+    },
+    {
+      "id": "file:public/app.js",
+      "fanIn": 1,
+      "name": "app.js"
+    },
+    {
+      "id": "file:public/style.css",
+      "fanIn": 1,
+      "name": "style.css"
+    },
+    {
+      "id": "pipeline:.github/workflows/pages.yml",
+      "fanIn": 0,
+      "name": "pages.yml"
+    },
+    {
+      "id": "document:README.md",
+      "fanIn": 0,
+      "name": "README.md"
+    },
+    {
+      "id": "config:package.json",
+      "fanIn": 0,
+      "name": "package.json"
+    },
+    {
+      "id": "file:public/index.html",
+      "fanIn": 0,
+      "name": "index.html"
+    }
+  ],
+  "fanOutRanking": [
+    {
+      "id": "document:README.md",
+      "fanOut": 4,
+      "name": "README.md"
+    },
+    {
+      "id": "pipeline:.github/workflows/pages.yml",
+      "fanOut": 3,
+      "name": "pages.yml"
+    },
+    {
+      "id": "file:publish-stats.js",
+      "fanOut": 2,
+      "name": "publish-stats.js"
+    },
+    {
+      "id": "file:server.js",
+      "fanOut": 2,
+      "name": "server.js"
+    },
+    {
+      "id": "file:install-autostart.sh",
+      "fanOut": 2,
+      "name": "install-autostart.sh"
+    },
+    {
+      "id": "file:pages/index.html",
+      "fanOut": 2,
+      "name": "index.html"
+    },
+    {
+      "id": "file:public/index.html",
+      "fanOut": 2,
+      "name": "index.html"
+    },
+    {
+      "id": "config:package.json",
+      "fanOut": 1,
+      "name": "package.json"
+    },
+    {
+      "id": "file:uninstall-autostart.sh",
+      "fanOut": 1,
+      "name": "uninstall-autostart.sh"
+    },
+    {
+      "id": "file:pages/app.js",
+      "fanOut": 1,
+      "name": "app.js"
+    },
+    {
+      "id": "file:stats.js",
+      "fanOut": 0,
+      "name": "stats.js"
+    },
+    {
+      "id": "config:pages/data/stats.json",
+      "fanOut": 0,
+      "name": "stats.json"
+    },
+    {
+      "id": "file:pages/style.css",
+      "fanOut": 0,
+      "name": "style.css"
+    },
+    {
+      "id": "file:public/app.js",
+      "fanOut": 0,
+      "name": "app.js"
+    },
+    {
+      "id": "file:public/style.css",
+      "fanOut": 0,
+      "name": "style.css"
+    }
+  ],
+  "bfsTraversal": {
+    "startNode": "file:server.js",
+    "order": [
+      "file:server.js",
+      "file:stats.js"
+    ],
+    "depthMap": {
+      "file:server.js": 0,
+      "file:stats.js": 1
+    },
+    "byDepth": {
+      "0": [
+        "file:server.js"
+      ],
+      "1": [
+        "file:stats.js"
+      ]
+    }
+  },
+  "nonCodeFiles": {
+    "documentation": [
+      {
+        "id": "document:README.md",
+        "name": "README.md",
+        "type": "document",
+        "summary": "Projenin genel bakış dokümanı: lokal panel (http://127.0.0.1:8787) ve GitHub Pages + issue watcher akışını, kurulum adımlarını, istatistik/kontrol özelliklerini, ortam değişkenlerini ve API uç noktalarını açıklar. launchd ile otomatik başlatma ve iki katmanlı otomatik güncelleme mekanizmasını belgeler."
+      }
+    ],
+    "infrastructure": [
+      {
+        "id": "pipeline:.github/workflows/pages.yml",
+        "name": "pages.yml",
+        "type": "pipeline",
+        "summary": "main dalına pages/ dizininde değişiklik içeren bir push yapıldığında veya manuel tetiklendiğinde (workflow_dispatch) pages/ klasörünü GitHub Pages'e yayınlayan CI/CD iş akışı. Resmî GitHub Pages aksiyonlarını (checkout, configure-pages, upload-pages-artifact, deploy-pages) kullanan tek işli bir dağıtım hattıdır."
+      }
+    ],
+    "data": [],
+    "config": [
+      {
+        "id": "config:package.json",
+        "name": "package.json",
+        "type": "config",
+        "summary": "Proje manifesti: ESM (type: module) olarak sunulan paketin adını, sürümünü ve 'npm start' ile server.js'i çalıştıran başlatma betiğini tanımlar. Node.js >= 22.5 şartı (node:sqlite için) engines alanında belirtilmiş; harici bağımlılık yok."
+      },
+      {
+        "id": "config:pages/data/stats.json",
+        "name": "stats.json",
+        "type": "config",
+        "summary": "GitHub Pages yüzeyine yayınlanan istatistik veri anlık görüntüsü; totals, daily, models, projects, heatmap ve updatedAt üst düzey anahtarlarını içerir ve pages/app.js tarafından fetch edilir."
+      }
+    ]
+  },
+  "clusters": [
+    {
+      "nodes": [
+        "file:publish-stats.js",
+        "file:stats.js"
+      ],
+      "edgeCount": 2
+    },
+    {
+      "nodes": [
+        "file:server.js",
+        "file:stats.js"
+      ],
+      "edgeCount": 2
+    },
+    {
+      "nodes": [
+        "file:pages/index.html",
+        "pipeline:.github/workflows/pages.yml"
+      ],
+      "edgeCount": 1
+    },
+    {
+      "nodes": [
+        "file:pages/app.js",
+        "pipeline:.github/workflows/pages.yml"
+      ],
+      "edgeCount": 1
+    },
+    {
+      "nodes": [
+        "file:pages/style.css",
+        "pipeline:.github/workflows/pages.yml"
+      ],
+      "edgeCount": 1
+    },
+    {
+      "nodes": [
+        "document:README.md",
+        "file:server.js"
+      ],
+      "edgeCount": 1
+    },
+    {
+      "nodes": [
+        "document:README.md",
+        "file:publish-stats.js"
+      ],
+      "edgeCount": 1
+    },
+    {
+      "nodes": [
+        "document:README.md",
+        "file:install-autostart.sh"
+      ],
+      "edgeCount": 1
+    },
+    {
+      "nodes": [
+        "document:README.md",
+        "file:uninstall-autostart.sh"
+      ],
+      "edgeCount": 1
+    },
+    {
+      "nodes": [
+        "config:package.json",
+        "file:server.js"
+      ],
+      "edgeCount": 1
+    }
+  ],
+  "layers": {
+    "count": 5,
+    "list": [
+      {
+        "id": "layer:ui-local",
+        "name": "Lokal Panel Arayüzü",
+        "description": "server.js'in 127.0.0.1:8787 üzerinde sunduğu lokal dashboard'un istemci katmanı: /api/* uç noktalarından istatistik ve sağlık verilerini çekip grafikleri çizer, prompt runner ve model değiştirme kontrollerini sağlar."
+      },
+      {
+        "id": "layer:ui-pages",
+        "name": "GitHub Pages Salt-Okunur Yüzeyi",
+        "description": "GitHub Pages'e yayınlanan salt-okunur panel: statik HTML/CSS/JS iskeleti ve pages/app.js'in fetch ettiği scrub edilmiş stats.json anlık görüntüsü üzerinden komutları GitHub issue'ları olarak iletir."
+      },
+      {
+        "id": "layer:backend",
+        "name": "Backend: Sunucu, İstatistik ve Yayınlama",
+        "description": "Uygulamanın çekirdek Node.js tarafı: HTTP sunucusu ve JSON API (server.js), opencode SQLite veritabanından istatistik toplayan modül (stats.js) ve Pages için stats.json üretip push eden CLI betiği (publish-stats.js)."
+      },
+      {
+        "id": "layer:infrastructure",
+        "name": "Altyapı, Otomasyon ve CI/CD",
+        "description": "Dağıtım ve çalıştırma katmanı: macOS launchd ile sunucu/saatlik publish servislerini kuran ve kaldıran kabuk betikleri ile pages/ klasörünü GitHub Pages'e dağıtan GitHub Actions iş akışı."
+      },
+      {
+        "id": "layer:config-docs",
+        "name": "Proje Yapılandırması ve Dokümantasyon",
+        "description": "Proje manifesti ve genel bakış dokümanı: ESM paket tanımıyla 'npm start' giriş noktasını belirleyen package.json; kurulum, API uç noktaları ve otomatik güncelleme akışını açıklayan README."
+      }
+    ]
+  },
+  "nodeSummaryIndex": {
+    "file:publish-stats.js": {
+      "name": "publish-stats.js",
+      "type": "file",
+      "summary": "stats.js'teki writePublicStats ile GitHub Pages için pages/data/stats.json verisini üreten CLI betiği; --push bayrağı verildiğinde üretilen dosyayı git ile commit edip push eder."
+    },
+    "file:server.js": {
+      "name": "server.js",
+      "type": "file",
+      "summary": "Dashboard'un HTTP sunucusu ve uygulama giriş noktası: public/ klasörünü servis eder, JSON API (sağlık, istatistik, model, proje, iş uç noktaları) üzerinden opencode süreçlerini iş olarak çalıştırır, GitHub'daki 'opencode' etiketli issue'ları izler ve Pages istatistiklerini otomatik yayınlar."
+    },
+    "file:stats.js": {
+      "name": "stats.js",
+      "type": "file",
+      "summary": "opencode'un SQLite veritabanından kullanım istatistiklerini üreten çekirdek modül: günlük/model/proje kırılımlı toplamlar, gün-saat ısı haritası ve son oturumları hesaplar; Pages için gizliliği temizlenmiş (scrub edilmiş) stats.json yayını da burada yapılır."
+    },
+    "pipeline:.github/workflows/pages.yml": {
+      "name": "pages.yml",
+      "type": "pipeline",
+      "summary": "main dalına pages/ dizininde değişiklik içeren bir push yapıldığında veya manuel tetiklendiğinde (workflow_dispatch) pages/ klasörünü GitHub Pages'e yayınlayan CI/CD iş akışı. Resmî GitHub Pages aksiyonlarını (checkout, configure-pages, upload-pages-artifact, deploy-pages) kullanan tek işli bir dağıtım hattıdır."
+    },
+    "document:README.md": {
+      "name": "README.md",
+      "type": "document",
+      "summary": "Projenin genel bakış dokümanı: lokal panel (http://127.0.0.1:8787) ve GitHub Pages + issue watcher akışını, kurulum adımlarını, istatistik/kontrol özelliklerini, ortam değişkenlerini ve API uç noktalarını açıklar. launchd ile otomatik başlatma ve iki katmanlı otomatik güncelleme mekanizmasını belgeler."
+    },
+    "file:install-autostart.sh": {
+      "name": "install-autostart.sh",
+      "type": "file",
+      "summary": "macOS launchd LaunchAgent plist dosyaları üreterek sunucuyu (panel + issue watcher) oturum açılışında otomatik başlatan ve Pages'i saatte bir güncelleyen kurulum betiği. Eski servisleri bootout ile kaldırıp bootstrap ile yeniden yükler; logları ~/Library/Logs/opencode-dashboard altına yazar."
+    },
+    "config:package.json": {
+      "name": "package.json",
+      "type": "config",
+      "summary": "Proje manifesti: ESM (type: module) olarak sunulan paketin adını, sürümünü ve 'npm start' ile server.js'i çalıştıran başlatma betiğini tanımlar. Node.js >= 22.5 şartı (node:sqlite için) engines alanında belirtilmiş; harici bağımlılık yok."
+    },
+    "file:uninstall-autostart.sh": {
+      "name": "uninstall-autostart.sh",
+      "type": "file",
+      "summary": "install-autostart.sh ile kurulan iki launchd servisini (server ve publish) bootout ile durdurup LaunchAgents plist dosyalarını silen kaldırma betiği."
+    },
+    "file:pages/app.js": {
+      "name": "app.js",
+      "type": "file",
+      "summary": "GitHub Pages salt-okunur yüzeyinin istemci JavaScript'i: data/stats.json'u fetch edip kartları, SVG grafikleri ve ısı haritasını çizer; butonlar üzerinden önceden doldurulmuş GitHub issue'ları açarak Mac'teki watcher'a komut iletir."
+    },
+    "config:pages/data/stats.json": {
+      "name": "stats.json",
+      "type": "config",
+      "summary": "GitHub Pages yüzeyine yayınlanan istatistik veri anlık görüntüsü; totals, daily, models, projects, heatmap ve updatedAt üst düzey anahtarlarını içerir ve pages/app.js tarafından fetch edilir."
+    },
+    "file:pages/index.html": {
+      "name": "index.html",
+      "type": "file",
+      "summary": "GitHub Pages salt-okunur panelinin HTML iskeleti: kart alanı, günlük grafik, donut, ısı haritası ve projeler tablosu ile komut gönderme / model değiştirme / hızlı komut panellerini barındırır; script ve link etiketleriyle app.js ve style.css'i yükler."
+    },
+    "file:pages/style.css": {
+      "name": "style.css",
+      "type": "file",
+      "summary": "GitHub Pages yüzeyinin koyu tema CSS'i: :root CSS değişkenleriyle renk paleti tanımlar; sticky header, panel, kart, tablo, grafik ve ısı haritası stillerini içerir."
+    },
+    "file:public/app.js": {
+      "name": "app.js",
+      "type": "file",
+      "summary": "server.js'in sunduğu lokal dashboard'un istemci JavaScript'i: /api/* uç noktalarından istatistik, sağlık, ayar ve model verilerini çeker; prompt'u runner'a gönderip iş çıktısını periyodik yoklar, varsayılan modeli değiştirir ve projeleri terminalde açar."
+    },
+    "file:public/index.html": {
+      "name": "index.html",
+      "type": "file",
+      "summary": "Lokal panelin HTML iskeleti: istatistik sütunu (kartlar, günlük grafik, donut, ısı haritası, projeler ve son oturumlar tabloları) ile kontrol sütununu (model değiştirme, prompt runner, proje listesi) barındırır; app.js ve style.css'i yükler."
+    },
+    "file:public/style.css": {
+      "name": "style.css",
+      "type": "file",
+      "summary": "Lokal panelin koyu tema CSS'i: pages/style.css ile aynı :root değişken paletini ve tasarım dilini paylaşır; runner iş durumu, canlı çıktı penceresi ve proje listesi gibi panele özgü stilleri ekler."
+    }
+  },
+  "totalNodes": 15,
+  "totalEdges": 103
+}

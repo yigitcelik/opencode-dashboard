@@ -1,0 +1,35 @@
+{
+  "runId": "04df0da0-ceaa-415a-b3a8-f67b524a2317",
+  "manifestDigest": "fdabd5908eaddd4526e4443b02fb04ad2bd8a79fda7bce0b000e7287563ef284",
+  "completedBatches": [],
+  "batches": [
+    {
+      "batchIndex": 1,
+      "structurePath": "structure-1.json",
+      "inputBytes": 36517,
+      "analysisStatus": "complete",
+      "filesAnalyzed": 3
+    },
+    {
+      "batchIndex": 4,
+      "structurePath": "structure-4.json",
+      "inputBytes": 35537,
+      "analysisStatus": "complete",
+      "filesAnalyzed": 3
+    },
+    {
+      "batchIndex": 3,
+      "structurePath": "structure-3.json",
+      "inputBytes": 2452,
+      "analysisStatus": "complete",
+      "filesAnalyzed": 4
+    },
+    {
+      "batchIndex": 2,
+      "structurePath": "structure-2.json",
+      "inputBytes": 1347,
+      "analysisStatus": "complete",
+      "filesAnalyzed": 1
+    }
+  ]
+}

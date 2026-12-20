@@ -1,0 +1,48 @@
+{
+  "scriptCompleted": true,
+  "stats": {
+    "filesScanned": 15,
+    "filesWithImports": 2,
+    "totalEdges": 2
+  },
+  "failures": [],
+  "importMap": {
+    ".github/workflows/pages.yml": [],
+    "README.md": [],
+    "install-autostart.sh": [],
+    "package.json": [],
+    "pages/app.js": [],
+    "pages/data/stats.json": [],
+    "pages/index.html": [],
+    "pages/style.css": [],
+    "public/app.js": [],
+    "public/index.html": [],
+    "public/style.css": [],
+    "publish-stats.js": [
+      "stats.js"
+    ],
+    "server.js": [
+      "stats.js"
+    ],
+    "stats.js": [],
+    "uninstall-autostart.sh": []
+  },
+  "namespaceImportMap": {
+    ".github/workflows/pages.yml": [],
+    "README.md": [],
+    "install-autostart.sh": [],
+    "package.json": [],
+    "pages/app.js": [],
+    "pages/data/stats.json": [],
+    "pages/index.html": [],
+    "pages/style.css": [],
+    "public/app.js": [],
+    "public/index.html": [],
+    "public/style.css": [],
+    "publish-stats.js": [],
+    "server.js": [],
+    "stats.js": [],
+    "uninstall-autostart.sh": []
+  },
+  "csharpNamespaces": {}
+}

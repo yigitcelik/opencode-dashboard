@@ -1,0 +1,234 @@
+{
+  "scriptCompleted": true,
+  "commonPrefix": "",
+  "directoryGroups": {
+    "(root)": [
+      "file:publish-stats.js",
+      "file:server.js",
+      "file:stats.js",
+      "document:README.md",
+      "file:install-autostart.sh",
+      "config:package.json",
+      "file:uninstall-autostart.sh"
+    ],
+    ".github": [
+      "pipeline:.github/workflows/pages.yml"
+    ],
+    "pages": [
+      "file:pages/app.js",
+      "config:pages/data/stats.json",
+      "file:pages/index.html",
+      "file:pages/style.css"
+    ],
+    "public": [
+      "file:public/app.js",
+      "file:public/index.html",
+      "file:public/style.css"
+    ]
+  },
+  "nodeTypeGroups": {
+    "file": [
+      "file:publish-stats.js",
+      "file:server.js",
+      "file:stats.js",
+      "file:install-autostart.sh",
+      "file:uninstall-autostart.sh",
+      "file:pages/app.js",
+      "file:pages/index.html",
+      "file:pages/style.css",
+      "file:public/app.js",
+      "file:public/index.html",
+      "file:public/style.css"
+    ],
+    "pipeline": [
+      "pipeline:.github/workflows/pages.yml"
+    ],
+    "document": [
+      "document:README.md"
+    ],
+    "config": [
+      "config:package.json",
+      "config:pages/data/stats.json"
+    ]
+  },
+  "crossCategoryEdges": [
+    {
+      "fromType": "pipeline",
+      "toType": "file",
+      "edgeType": "deploys",
+      "count": 3
+    },
+    {
+      "fromType": "document",
+      "toType": "file",
+      "edgeType": "documents",
+      "count": 4
+    },
+    {
+      "fromType": "config",
+      "toType": "file",
+      "edgeType": "configures",
+      "count": 1
+    },
+    {
+      "fromType": "file",
+      "toType": "file",
+      "edgeType": "depends_on",
+      "count": 7
+    },
+    {
+      "fromType": "file",
+      "toType": "config",
+      "edgeType": "depends_on",
+      "count": 1
+    },
+    {
+      "fromType": "file",
+      "toType": "file",
+      "edgeType": "imports",
+      "count": 2
+    }
+  ],
+  "interGroupImports": [],
+  "intraGroupDensity": {
+    "(root)": {
+      "internalEdges": 10,
+      "totalEdges": 10,
+      "density": 1
+    },
+    ".github": {
+      "internalEdges": 0,
+      "totalEdges": 3,
+      "density": 0
+    },
+    "pages": {
+      "internalEdges": 3,
+      "totalEdges": 6,
+      "density": 0.5
+    },
+    "public": {
+      "internalEdges": 2,
+      "totalEdges": 2,
+      "density": 1
+    }
+  },
+  "patternMatches": {
+    "(root)": null,
+    ".github": "ci-cd",
+    "pages": "ui",
+    "public": "assets"
+  },
+  "filePatternHints": {
+    "pipeline:.github/workflows/pages.yml": "ci-cd",
+    "document:README.md": "documentation",
+    "file:install-autostart.sh": "script",
+    "config:package.json": "config",
+    "file:uninstall-autostart.sh": "script",
+    "file:pages/app.js": "entry",
+    "file:pages/index.html": "markup",
+    "file:pages/style.css": "styling",
+    "file:public/app.js": "entry",
+    "file:public/index.html": "markup",
+    "file:public/style.css": "styling"
+  },
+  "deploymentTopology": {
+    "hasDockerfile": false,
+    "hasCompose": false,
+    "hasK8s": false,
+    "hasTerraform": false,
+    "hasCI": true,
+    "infraFiles": [
+      ".github/workflows/pages.yml",
+      "install-autostart.sh",
+      "uninstall-autostart.sh"
+    ]
+  },
+  "dataPipeline": {
+    "schemaFiles": [],
+    "migrationFiles": [],
+    "dataModelFiles": [
+      "file:stats.js"
+    ],
+    "apiHandlerFiles": [
+      "file:server.js"
+    ]
+  },
+  "docCoverage": {
+    "groupsWithDocs": 1,
+    "totalGroups": 4,
+    "coverageRatio": 0.25,
+    "undocumentedGroups": [
+      ".github",
+      "pages",
+      "public"
+    ]
+  },
+  "dependencyDirection": [],
+  "groupImportSummary": {
+    "(root)": {
+      "importsFrom": [],
+      "importedBy": []
+    },
+    ".github": {
+      "importsFrom": [],
+      "importedBy": []
+    },
+    "pages": {
+      "importsFrom": [],
+      "importedBy": []
+    },
+    "public": {
+      "importsFrom": [],
+      "importedBy": []
+    }
+  },
+  "fileStats": {
+    "totalFileNodes": 15,
+    "filesPerGroup": {
+      "(root)": 7,
+      ".github": 1,
+      "pages": 4,
+      "public": 3
+    },
+    "nodeTypeCounts": {
+      "file": 11,
+      "pipeline": 1,
+      "document": 1,
+      "config": 2
+    }
+  },
+  "fileFanIn": {
+    "file:publish-stats.js": 0,
+    "file:server.js": 0,
+    "file:stats.js": 2,
+    "pipeline:.github/workflows/pages.yml": 0,
+    "document:README.md": 0,
+    "file:install-autostart.sh": 0,
+    "config:package.json": 0,
+    "file:uninstall-autostart.sh": 0,
+    "file:pages/app.js": 0,
+    "config:pages/data/stats.json": 0,
+    "file:pages/index.html": 0,
+    "file:pages/style.css": 0,
+    "file:public/app.js": 0,
+    "file:public/index.html": 0,
+    "file:public/style.css": 0
+  },
+  "fileFanOut": {
+    "file:publish-stats.js": 1,
+    "file:server.js": 1,
+    "file:stats.js": 0,
+    "pipeline:.github/workflows/pages.yml": 0,
+    "document:README.md": 0,
+    "file:install-autostart.sh": 0,
+    "config:package.json": 0,
+    "file:uninstall-autostart.sh": 0,
+    "file:pages/app.js": 0,
+    "config:pages/data/stats.json": 0,
+    "file:pages/index.html": 0,
+    "file:pages/style.css": 0,
+    "file:public/app.js": 0,
+    "file:public/index.html": 0,
+    "file:public/style.css": 0
+  }
+}

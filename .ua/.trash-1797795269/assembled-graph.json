@@ -1,0 +1,1802 @@
+{
+  "version": "1.0.0",
+  "analysis": {
+    "version": 1,
+    "runId": "04df0da0-ceaa-415a-b3a8-f67b524a2317",
+    "status": "complete",
+    "expectedFiles": [
+      ".github/workflows/pages.yml",
+      "README.md",
+      "install-autostart.sh",
+      "package.json",
+      "pages/app.js",
+      "pages/data/stats.json",
+      "pages/index.html",
+      "pages/style.css",
+      "public/app.js",
+      "public/index.html",
+      "public/style.css",
+      "publish-stats.js",
+      "server.js",
+      "stats.js",
+      "uninstall-autostart.sh"
+    ],
+    "completedFiles": [
+      ".github/workflows/pages.yml",
+      "README.md",
+      "install-autostart.sh",
+      "package.json",
+      "pages/app.js",
+      "pages/data/stats.json",
+      "pages/index.html",
+      "pages/style.css",
+      "public/app.js",
+      "public/index.html",
+      "public/style.css",
+      "publish-stats.js",
+      "server.js",
+      "stats.js",
+      "uninstall-autostart.sh"
+    ],
+    "failures": []
+  },
+  "project": {
+    "name": "opencode-dashboard",
+    "languages": [
+      "css",
+      "html",
+      "javascript",
+      "json",
+      "markdown",
+      "shell",
+      "yaml"
+    ],
+    "frameworks": [
+      "GitHub Actions"
+    ],
+    "description": "",
+    "analyzedAt": "2026-12-20T19:26:41.459Z",
+    "gitCommitHash": "372ddbe4624a5af3815ee641e7944a6b3b1cc027"
+  },
+  "nodes": [
+    {
+      "id": "file:publish-stats.js",
+      "type": "file",
+      "name": "publish-stats.js",
+      "filePath": "publish-stats.js",
+      "summary": "stats.js'teki writePublicStats ile GitHub Pages için pages/data/stats.json verisini üreten CLI betiği; --push bayrağı verildiğinde üretilen dosyayı git ile commit edip push eder.",
+      "tags": [
+        "cli",
+        "entry-point",
+        "yayinlama",
+        "otomasyon"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:publish-stats.js:run",
+      "type": "function",
+      "name": "run",
+      "filePath": "publish-stats.js",
+      "lineRange": [
+        11,
+        20
+      ],
+      "summary": "spawn ile bir komut çalıştırıp stdout'u toplayan Promise sarmalayıcısı; çıkış kodu 0 ise stdout ile resolve, değilse stderr ile reject eder.",
+      "tags": [
+        "utility",
+        "child-process",
+        "promise"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:server.js",
+      "type": "file",
+      "name": "server.js",
+      "filePath": "server.js",
+      "summary": "Dashboard'un HTTP sunucusu ve uygulama giriş noktası: public/ klasörünü servis eder, JSON API (sağlık, istatistik, model, proje, iş uç noktaları) üzerinden opencode süreçlerini iş olarak çalıştırır, GitHub'daki 'opencode' etiketli issue'ları izler ve Pages istatistiklerini otomatik yayınlar.",
+      "tags": [
+        "entry-point",
+        "api-handler",
+        "sunucu",
+        "job-runner",
+        "otomasyon"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Harici bağımlılık olmadan node:http, node:sqlite ve node:child_process kullanır; router/middleware yerine /api/* yolları if zinciriyle yönlendirilir, statik dosyalar path traversal kontrolüyle public/ altından akıtılır."
+    },
+    {
+      "id": "function:server.js:run",
+      "type": "function",
+      "name": "run",
+      "filePath": "server.js",
+      "lineRange": [
+        20,
+        33
+      ],
+      "summary": "Zaman aşımlı spawn sarmalayıcısı: komutu çalıştırır, stdout/stderr'i toplar, süre dolunca süreci öldürür ve sıfır olmayan çıkışta hata mesajıyla reject eder.",
+      "tags": [
+        "utility",
+        "child-process",
+        "promise"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:server.js:readBody",
+      "type": "function",
+      "name": "readBody",
+      "filePath": "server.js",
+      "lineRange": [
+        41,
+        57
+      ],
+      "summary": "İstek gövdesini en fazla 256 KB olacak şekilde okuyup JSON olarak ayrıştıran Promise döndürür; gövde çok büyükse veya JSON geçersizse reject eder.",
+      "tags": [
+        "middleware",
+        "serialization",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:server.js:listModels",
+      "type": "function",
+      "name": "listModels",
+      "filePath": "server.js",
+      "lineRange": [
+        87,
+        104
+      ],
+      "summary": "'opencode models' komutunu çalıştırıp kullanılabilir model listesini döndürür; sonucu 5 dakika önbelleğe alır ve CLI erişilemezse modelsFromConfig() ile opencode config'inden yedek liste üretir.",
+      "tags": [
+        "service",
+        "cache",
+        "cli"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:server.js:setDefaultModel",
+      "type": "function",
+      "name": "setDefaultModel",
+      "filePath": "server.js",
+      "lineRange": [
+        106,
+        117
+      ],
+      "summary": "opencode config dosyasında (jsonc veya json) 'model' ya da 'small_model' anahtarını regex ile yerinde günceller; model adını doğrular ve güncellenmiş değerleri döndürür.",
+      "tags": [
+        "config",
+        "validation",
+        "serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:server.js:listProjects",
+      "type": "function",
+      "name": "listProjects",
+      "filePath": "server.js",
+      "lineRange": [
+        121,
+        140
+      ],
+      "summary": "PROJECTS_ROOT altındaki klasörleri opencode SQLite veritabanındaki oturum dizinleriyle birleştirip tekilleştirilmiş, ada göre sıralı proje listesini (git bayrağıyla) döndürür.",
+      "tags": [
+        "data-model",
+        "kesif",
+        "sqlite"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:server.js:openTerminal",
+      "type": "function",
+      "name": "openTerminal",
+      "filePath": "server.js",
+      "lineRange": [
+        146,
+        157
+      ],
+      "summary": "macOS'ta osascript ile Terminal'de yeni sekme açıp verilen dizinde opencode'u (mode'a göre -c veya --session seçenekli) başlatır; dizin ve session id doğrulaması yapar.",
+      "tags": [
+        "otomasyon",
+        "terminal",
+        "macos"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:server.js:probeAttach",
+      "type": "function",
+      "name": "probeAttach",
+      "filePath": "server.js",
+      "lineRange": [
+        169,
+        181
+      ],
+      "summary": "opencode attach sunucusunun (varsayılan http://127.0.0.1:4096) erişilebilir olup olmadığını 500 ms zaman aşımlı HTTP isteğiyle yoklar ve sonucu 15 saniye önbelleğe alır.",
+      "tags": [
+        "healthcheck",
+        "network",
+        "cache"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:server.js:startJobInner",
+      "type": "function",
+      "name": "startJobInner",
+      "filePath": "server.js",
+      "lineRange": [
+        195,
+        262
+      ],
+      "summary": "İş kaydı oluşturup 'opencode run --format json' sürecini başlatır; stdout'u satır satır JSON olaylarına ayırıp metin/hata/maliyet çıktısını iş nesnesine yazar, 10 dakikalık zaman aşımı koruması ve 30 dakikadan eski işlerin temizliğini yönetir.",
+      "tags": [
+        "job-runner",
+        "child-process",
+        "event-handler",
+        "streaming"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "JSON satırlarını parçalı stdin verisinden ayırmak için lineBuf tamponu kullanılır; tam olmayan son satır bir sonraki veri parçasına taşınır."
+    },
+    {
+      "id": "function:server.js:publishPages",
+      "type": "function",
+      "name": "publishPages",
+      "filePath": "server.js",
+      "lineRange": [
+        284,
+        295
+      ],
+      "summary": "Kamuya açık istatistikleri pages/data/stats.json dosyasına yazar; veri gerçekten değiştiyse git add/commit/push zinciriyle GitHub Pages'i günceller ve değişim durumunu döndürür.",
+      "tags": [
+        "yayinlama",
+        "git",
+        "otomasyon"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:server.js:processIssue",
+      "type": "function",
+      "name": "processIssue",
+      "filePath": "server.js",
+      "lineRange": [
+        334,
+        367
+      ],
+      "summary": "GitHub issue gövdesinden komutu (```opencode bloğu veya ham JSON) ayrıştırır; model değişikliği uygular ya da prompt'u iş olarak çalıştırıp sonucunu bekler, ardından çıktıyı yorum olarak ekleyerek issue'yu gh CLI ile kapatır.",
+      "tags": [
+        "github",
+        "otomasyon",
+        "api-handler"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:server.js:watchTick",
+      "type": "function",
+      "name": "watchTick",
+      "filePath": "server.js",
+      "lineRange": [
+        369,
+        397
+      ],
+      "summary": "Issue watcher'ın tek turu: 'opencode' etiketini oluşturur, gh CLI ile açık etiketli issue'ları listeler, her biri için processIssue çalıştırır ve başarısızlıklarda issue'ya hata yorumu yazıp kapatır.",
+      "tags": [
+        "github",
+        "watcher",
+        "otomasyon",
+        "event-handler"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:server.js:server.arguments[0]",
+      "type": "function",
+      "name": "server.arguments[0]",
+      "filePath": "server.js",
+      "lineRange": [
+        418,
+        491
+      ],
+      "summary": "Merkezi HTTP istek işleyicisi: /api/* uç noktalarını (health, stats, export, models, config, model, projects, sessions, prompt, jobs, jobs/:id/kill, terminal, publish, watch) yönlendirir; diğer GET isteklerinde path traversal korumasıyla public/ altındaki statik dosyaları servis eder.",
+      "tags": [
+        "api-handler",
+        "routing",
+        "middleware"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:stats.js",
+      "type": "file",
+      "name": "stats.js",
+      "filePath": "stats.js",
+      "summary": "opencode'un SQLite veritabanından kullanım istatistiklerini üreten çekirdek modül: günlük/model/proje kırılımlı toplamlar, gün-saat ısı haritası ve son oturumları hesaplar; Pages için gizliliği temizlenmiş (scrub edilmiş) stats.json yayını da burada yapılır.",
+      "tags": [
+        "data-model",
+        "sqlite",
+        "aggregation",
+        "utility"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "node:sqlite DatabaseSync ile ana veritabanının geçici klasöre kopyası açılır (-wal/-shm yan dosyaları dahil); böylece canlı veritabanı kilitlenmeden okuma yapılır."
+    },
+    {
+      "id": "function:stats.js:withDb",
+      "type": "function",
+      "name": "withDb",
+      "filePath": "stats.js",
+      "lineRange": [
+        9,
+        22
+      ],
+      "summary": "opencode.db dosyasını (-wal/-shm yan dosyalarıyla) geçici bir klasöre kopyalar, node:sqlite ile açıp geri çağırmaya verir; işlem bitince bağlantıyı kapatıp geçici klasörü siler.",
+      "tags": [
+        "utility",
+        "sqlite",
+        "izolasyon"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:stats.js:pad2",
+      "type": "function",
+      "name": "pad2",
+      "filePath": "stats.js",
+      "lineRange": [
+        24,
+        24
+      ],
+      "summary": "Sayıyı iki haneye sıfır ile doldurur (ör. 3 → \"03\"); tarih anahtarları için kullanılır.",
+      "tags": [
+        "utility",
+        "formatlama"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:stats.js:dayKey",
+      "type": "function",
+      "name": "dayKey",
+      "filePath": "stats.js",
+      "lineRange": [
+        25,
+        28
+      ],
+      "summary": "Milli saniye zaman damgasını yerel saatle \"YYYY-MM-DD\" biçiminde gün anahtarına çevirir.",
+      "tags": [
+        "utility",
+        "tarih",
+        "formatlama"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:stats.js:modelString",
+      "type": "function",
+      "name": "modelString",
+      "filePath": "stats.js",
+      "lineRange": [
+        30,
+        36
+      ],
+      "summary": "Databazda string veya JSON olarak saklanabilen model alanını \"providerID/id\" biçimine normalize eder.",
+      "tags": [
+        "utility",
+        "normalizasyon",
+        "serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:stats.js:stats",
+      "type": "function",
+      "name": "stats",
+      "filePath": "stats.js",
+      "lineRange": [
+        38,
+        153
+      ],
+      "summary": "Veritabanı kopyası üzerinde tam dashboard istatistik setini üretir: toplam token/maliyet, son 30 günün günlük serisi, model ve proje kırılımları, gün×saat ısı haritası ve son 20 oturum.",
+      "tags": [
+        "aggregation",
+        "sqlite",
+        "data-model",
+        "raporlama"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Mesaj verisi JSON olarak ayrıştırılırken bozuk kayıtlar sessizce atlanır; heatmap 7×24 boyutlu {token, mesaj, maliyet} hücrelerinden oluşur."
+    },
+    {
+      "id": "function:stats.js:publicStats",
+      "type": "function",
+      "name": "publicStats",
+      "filePath": "stats.js",
+      "lineRange": [
+        156,
+        169
+      ],
+      "summary": "Pages için paylaşıma uygun istatistik kümesini üretir: oturum başlıkları ve tam dosya yolları gibi hassas alanlar çıkarılır, yalnızca kırılımlı toplamlar korunur.",
+      "tags": [
+        "privacy",
+        "aggregation",
+        "serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:stats.js:writePublicStats",
+      "type": "function",
+      "name": "writePublicStats",
+      "filePath": "stats.js",
+      "lineRange": [
+        172,
+        184
+      ],
+      "summary": "publicStats() çıktısını verilen dosyaya yazar; updatedAt hariç mevcut içerikle karşılaştırıp yalnızca veri gerçekten değiştiyse yazar ve değişim durumunu boolean döndürür.",
+      "tags": [
+        "serialization",
+        "filesystem",
+        "karsilastirma"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "pipeline:.github/workflows/pages.yml",
+      "type": "pipeline",
+      "name": "pages.yml",
+      "filePath": ".github/workflows/pages.yml",
+      "summary": "main dalına pages/ dizininde değişiklik içeren bir push yapıldığında veya manuel tetiklendiğinde (workflow_dispatch) pages/ klasörünü GitHub Pages'e yayınlayan CI/CD iş akışı. Resmî GitHub Pages aksiyonlarını (checkout, configure-pages, upload-pages-artifact, deploy-pages) kullanan tek işli bir dağıtım hattıdır.",
+      "tags": [
+        "ci-cd",
+        "deployment",
+        "github-pages",
+        "otomasyon",
+        "dağıtım-hattı"
+      ],
+      "complexity": "simple",
+      "languageNotes": "concurrency grubu (pages) sayesinde yeni bir dağıtım tetiklendiğinde devam eden eski çalıştırma iptal edilir (cancel-in-progress). permissions bloğu, deploy-pages aksiyonunun ihtiyaç duyduğu pages:write ve id-token:write yetkilerini verir; deployment adımı sayfa URL'sini environment adresi olarak dışa aktarır."
+    },
+    {
+      "id": "document:README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "README.md",
+      "summary": "Projenin genel bakış dokümanı: lokal panel (http://127.0.0.1:8787) ve GitHub Pages + issue watcher akışını, kurulum adımlarını, istatistik/kontrol özelliklerini, ortam değişkenlerini ve API uç noktalarını açıklar. launchd ile otomatik başlatma ve iki katmanlı otomatik güncelleme mekanizmasını belgeler.",
+      "tags": [
+        "documentation",
+        "entry-point",
+        "overview",
+        "api",
+        "kurulum"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "README, Pages butonlarının GitHub issue açması ve Mac'teki watcher'ın bu issue'ları yakalayıp opencode komutu çalıştırması şeklindeki asenkron komut akışını şemayla anlatıyor."
+    },
+    {
+      "id": "file:install-autostart.sh",
+      "type": "file",
+      "name": "install-autostart.sh",
+      "filePath": "install-autostart.sh",
+      "summary": "macOS launchd LaunchAgent plist dosyaları üreterek sunucuyu (panel + issue watcher) oturum açılışında otomatik başlatan ve Pages'i saatte bir güncelleyen kurulum betiği. Eski servisleri bootout ile kaldırıp bootstrap ile yeniden yükler; logları ~/Library/Logs/opencode-dashboard altına yazar.",
+      "tags": [
+        "script",
+        "deployment",
+        "launchd",
+        "macos",
+        "otomatik-baslatma"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "POSIX sh betiği, heredoc ile iki plist üretiyor: KeepAlive ile sürekli çalışan server servisi ve StartInterval=3600 ile saatlik çalışan publish servisi. PATH, node/gh/opencode'un bulunduğu dizinler dinamik çözümlenerek kuruluyor."
+    },
+    {
+      "id": "config:package.json",
+      "type": "config",
+      "name": "package.json",
+      "filePath": "package.json",
+      "summary": "Proje manifesti: ESM (type: module) olarak sunulan paketin adını, sürümünü ve 'npm start' ile server.js'i çalıştıran başlatma betiğini tanımlar. Node.js >= 22.5 şartı (node:sqlite için) engines alanında belirtilmiş; harici bağımlılık yok.",
+      "tags": [
+        "configuration",
+        "build-system",
+        "nodejs",
+        "manifest"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:uninstall-autostart.sh",
+      "type": "file",
+      "name": "uninstall-autostart.sh",
+      "filePath": "uninstall-autostart.sh",
+      "summary": "install-autostart.sh ile kurulan iki launchd servisini (server ve publish) bootout ile durdurup LaunchAgents plist dosyalarını silen kaldırma betiği.",
+      "tags": [
+        "script",
+        "deployment",
+        "launchd",
+        "macos",
+        "kaldirma"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:pages/app.js",
+      "type": "file",
+      "name": "app.js",
+      "filePath": "pages/app.js",
+      "summary": "GitHub Pages salt-okunur yüzeyinin istemci JavaScript'i: data/stats.json'u fetch edip kartları, SVG grafikleri ve ısı haritasını çizer; butonlar üzerinden önceden doldurulmuş GitHub issue'ları açarak Mac'teki watcher'a komut iletir.",
+      "tags": [
+        "dashboard",
+        "visualization",
+        "event-handler",
+        "github-issues"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Modül sistemi yok; dosya sonundaki doğrudan boot() çağrısıyla çalışan klasik browser script. Grafikler harici kütüphane olmadan elle üretilen SVG string'leriyle çiziliyor."
+    },
+    {
+      "id": "function:pages/app.js:renderCards",
+      "type": "function",
+      "name": "renderCards",
+      "filePath": "pages/app.js",
+      "lineRange": [
+        47,
+        60
+      ],
+      "summary": "Toplam/girdi/çıktı/reasoning token, cache ve maliyet özet değerlerini vurgulu kart HTML'leri olarak üst bilgi kartlarına yazar.",
+      "tags": [
+        "visualization",
+        "dashboard",
+        "dom-rendering"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:pages/app.js:drawDaily",
+      "type": "function",
+      "name": "drawDaily",
+      "filePath": "pages/app.js",
+      "lineRange": [
+        62,
+        92
+      ],
+      "summary": "Son 30 günün günlük token kullanımını elle hesaplanan SVG geometrisiyle çubuk grafik olarak çizer; çubuk başına hover tooltip'i üretir.",
+      "tags": [
+        "visualization",
+        "svg",
+        "chart"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Chart.js gibi bir kütüphane yerine viewBox, ölçekleme ve <title> tooltip'leri manuel hesaplanıyor."
+    },
+    {
+      "id": "function:pages/app.js:drawDonut",
+      "type": "function",
+      "name": "drawDonut",
+      "filePath": "pages/app.js",
+      "lineRange": [
+        94,
+        117
+      ],
+      "summary": "Son 90 günün model dağılımını SVG donut grafik olarak çizer; ilk 7 modeli ayrı, kalanını 'diğer' dilimi olarak gösterir ve yanına renk legend'ı basar.",
+      "tags": [
+        "visualization",
+        "svg",
+        "chart"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:pages/app.js:drawHeatmap",
+      "type": "function",
+      "name": "drawHeatmap",
+      "filePath": "pages/app.js",
+      "lineRange": [
+        119,
+        137
+      ],
+      "summary": "Gün × saat aktivite ızgarasını token miktarıyla orantılı opaklıkta boyar; karekök ölçek kullanır ve en yoğun hücrelere 'hot' sınıfı ekler.",
+      "tags": [
+        "visualization",
+        "heatmap",
+        "dom-rendering"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:pages/app.js:fillCommands",
+      "type": "function",
+      "name": "fillCommands",
+      "filePath": "pages/app.js",
+      "lineRange": [
+        147,
+        159
+      ],
+      "summary": "İstatistik verisinden model ve proje <option> listelerini doldurur, hızlı komut butonlarını üretip tıklayınca GitHub issue açan handler'ları bağlar.",
+      "tags": [
+        "event-handler",
+        "dom-rendering",
+        "github-issues"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:pages/app.js:boot",
+      "type": "function",
+      "name": "boot",
+      "filePath": "pages/app.js",
+      "lineRange": [
+        163,
+        182
+      ],
+      "summary": "Giriş noktası: cache-busting sorgusuyla data/stats.json'u çeker, başarı halinde tüm bölümleri (kartlar, grafikler, ısı haritası, tablolar, komutlar) sırayla render eder; hata durumunda hata mesajı gösterir.",
+      "tags": [
+        "entry-point",
+        "fetch",
+        "orchestration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:pages/data/stats.json",
+      "type": "config",
+      "name": "stats.json",
+      "filePath": "pages/data/stats.json",
+      "summary": "GitHub Pages yüzeyine yayınlanan istatistik veri anlık görüntüsü; totals, daily, models, projects, heatmap ve updatedAt üst düzey anahtarlarını içerir ve pages/app.js tarafından fetch edilir.",
+      "tags": [
+        "configuration",
+        "data-snapshot",
+        "dashboard"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:pages/index.html",
+      "type": "file",
+      "name": "index.html",
+      "filePath": "pages/index.html",
+      "summary": "GitHub Pages salt-okunur panelinin HTML iskeleti: kart alanı, günlük grafik, donut, ısı haritası ve projeler tablosu ile komut gönderme / model değiştirme / hızlı komut panellerini barındırır; script ve link etiketleriyle app.js ve style.css'i yükler.",
+      "tags": [
+        "markup",
+        "entry-point",
+        "dashboard",
+        "frontend"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:pages/style.css",
+      "type": "file",
+      "name": "style.css",
+      "filePath": "pages/style.css",
+      "summary": "GitHub Pages yüzeyinin koyu tema CSS'i: :root CSS değişkenleriyle renk paleti tanımlar; sticky header, panel, kart, tablo, grafik ve ısı haritası stillerini içerir.",
+      "tags": [
+        "styling",
+        "dark-theme",
+        "css-variables",
+        "frontend"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Tema tamamen CSS custom properties (:root değişkenleri) üzerinden yönetiliyor; backdrop-filter ile blur'lu yapışkan header kullanıyor."
+    },
+    {
+      "id": "file:public/app.js",
+      "type": "file",
+      "name": "app.js",
+      "filePath": "public/app.js",
+      "summary": "server.js'in sunduğu lokal dashboard'un istemci JavaScript'i: /api/* uç noktalarından istatistik, sağlık, ayar ve model verilerini çeker; prompt'u runner'a gönderip iş çıktısını periyodik yoklar, varsayılan modeli değiştirir ve projeleri terminalde açar.",
+      "tags": [
+        "dashboard",
+        "api-client",
+        "visualization",
+        "event-handler"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Modül sistemi olmayan klasik browser script; tek bir state nesnesi üzerinden ilerler ve setInterval ile hem job poll hem otomatik yenileme zamanlar."
+    },
+    {
+      "id": "function:public/app.js:renderCards",
+      "type": "function",
+      "name": "renderCards",
+      "filePath": "public/app.js",
+      "lineRange": [
+        43,
+        56
+      ],
+      "summary": "Toplam/girdi/çıktı/reasoning token, cache ve maliyet özetini localStorage ve sunucudan gelen verilerle vurgulu kart HTML'leri olarak basar.",
+      "tags": [
+        "visualization",
+        "dashboard",
+        "dom-rendering"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:public/app.js:drawDaily",
+      "type": "function",
+      "name": "drawDaily",
+      "filePath": "public/app.js",
+      "lineRange": [
+        58,
+        94
+      ],
+      "summary": "Son 30 günün günlük token kullanımını SVG çubuk grafik olarak çizelgeler; input/output/reasoning yığılması ve çubuk başına tooltip'i manuel geometriyle hesaplar.",
+      "tags": [
+        "visualization",
+        "svg",
+        "chart"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:public/app.js:drawDonut",
+      "type": "function",
+      "name": "drawDonut",
+      "filePath": "public/app.js",
+      "lineRange": [
+        96,
+        121
+      ],
+      "summary": "Model dağılımını SVG donut grafik olarak çizer; ilk 7 modeli ayrı, kalanını 'diğer' dilimiyle toplar ve yüzdeli legend satırlarını üretir.",
+      "tags": [
+        "visualization",
+        "svg",
+        "chart"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:public/app.js:drawHeatmap",
+      "type": "function",
+      "name": "drawHeatmap",
+      "filePath": "public/app.js",
+      "lineRange": [
+        123,
+        142
+      ],
+      "summary": "Gün × saat aktivite ızgarasını token yoğunluğuna göre karekök ölçekli opaklıklarla boyar ve en sıcak hücreleri işaretler.",
+      "tags": [
+        "visualization",
+        "heatmap",
+        "dom-rendering"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:public/app.js:renderTables",
+      "type": "function",
+      "name": "renderTables",
+      "filePath": "public/app.js",
+      "lineRange": [
+        144,
+        159
+      ],
+      "summary": "Projeler ve son oturumlar tablolarını HTML olarak doldurur; her oturum satırına 'Devam' butonu ekleyip resumeSession handler'ına bağlar.",
+      "tags": [
+        "dom-rendering",
+        "event-handler",
+        "dashboard"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:public/app.js:fillSelect",
+      "type": "function",
+      "name": "fillSelect",
+      "filePath": "public/app.js",
+      "lineRange": [
+        163,
+        175
+      ],
+      "summary": "Model kimliklerini provider önekiyle gruplayıp <select> içine <optgroup> yapısıyla doldurur; varsayılan 'inherit' seçeneği ve mevcut değeri seçili getirme desteği sunar.",
+      "tags": [
+        "dom-rendering",
+        "select",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:public/app.js:renderProjects",
+      "type": "function",
+      "name": "renderProjects",
+      "filePath": "public/app.js",
+      "lineRange": [
+        198,
+        214
+      ],
+      "summary": "Projeler kökü altındaki projeleri listeler; her projeye terminalde opencode açma, son oturumu devam ettirme ve prompt paneline taşıma butonları ekleyip tıklama handler'larını bağlar.",
+      "tags": [
+        "dom-rendering",
+        "event-handler",
+        "project-list"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:public/app.js:runPrompt",
+      "type": "function",
+      "name": "runPrompt",
+      "filePath": "public/app.js",
+      "lineRange": [
+        242,
+        265
+      ],
+      "summary": "Prompt alanındaki metni seçimlerle (dizin, model, auto-approve, MCP) POST /api/run ile runner'a gönderir; job kimliğini kaydedip pollJob ile çıktılama zamanlayıcısını başlatır.",
+      "tags": [
+        "api-client",
+        "job-runner",
+        "event-handler"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:public/app.js:pollJob",
+      "type": "function",
+      "name": "pollJob",
+      "filePath": "public/app.js",
+      "lineRange": [
+        267,
+        291
+      ],
+      "summary": "Çalışan işin durumunu periyodik yoklar; iş çıktısının son satırlarını canlı terminal görünümüne yazar, iş bitince poll'u durdurup özet gösterir, iş kaybolunca (404) zamanlayıcıyı keser ve istatistikleri tazeler.",
+      "tags": [
+        "api-client",
+        "polling",
+        "job-runner"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:public/app.js:loadHealth",
+      "type": "function",
+      "name": "loadHealth",
+      "filePath": "public/app.js",
+      "lineRange": [
+        295,
+        304
+      ],
+      "summary": "/api/health ucundan sunucu sağlık bilgisini (opencode sürümü, db boyutu, oturum sayısı) çekip üst durum çubuğundaki chip ve alanları günceller.",
+      "tags": [
+        "api-client",
+        "monitoring",
+        "dashboard"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:public/app.js:loadStats",
+      "type": "function",
+      "name": "loadStats",
+      "filePath": "public/app.js",
+      "lineRange": [
+        306,
+        316
+      ],
+      "summary": "/api/stats ucundan istatistikleri çekip kartları ve tüm grafikleri yeniden render eder; hata durumunda toast ile bildirir.",
+      "tags": [
+        "api-client",
+        "visualization",
+        "orchestration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:public/app.js:boot",
+      "type": "function",
+      "name": "boot",
+      "filePath": "public/app.js",
+      "lineRange": [
+        318,
+        334
+      ],
+      "summary": "Açılış dizisi: hızlı komut çiplerini basar, sağlık/ayar/model/proje/istatistik verilerini yükler ve sağlık ile istatistikler için otomatik yenileme zamanlayıcılarını kurar.",
+      "tags": [
+        "entry-point",
+        "orchestration",
+        "dashboard"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:public/index.html",
+      "type": "file",
+      "name": "index.html",
+      "filePath": "public/index.html",
+      "summary": "Lokal panelin HTML iskeleti: istatistik sütunu (kartlar, günlük grafik, donut, ısı haritası, projeler ve son oturumlar tabloları) ile kontrol sütununu (model değiştirme, prompt runner, proje listesi) barındırır; app.js ve style.css'i yükler.",
+      "tags": [
+        "markup",
+        "entry-point",
+        "dashboard",
+        "frontend"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:public/style.css",
+      "type": "file",
+      "name": "style.css",
+      "filePath": "public/style.css",
+      "summary": "Lokal panelin koyu tema CSS'i: pages/style.css ile aynı :root değişken paletini ve tasarım dilini paylaşır; runner iş durumu, canlı çıktı penceresi ve proje listesi gibi panele özgü stilleri ekler.",
+      "tags": [
+        "styling",
+        "dark-theme",
+        "css-variables",
+        "frontend"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:publish-stats.js",
+      "target": "function:publish-stats.js:run",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:publish-stats.js",
+      "target": "function:stats.js:writePublicStats",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:server.js:publishPages",
+      "target": "function:server.js:run",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:server.js:publishPages",
+      "target": "function:stats.js:writePublicStats",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:server.js:processIssue",
+      "target": "function:server.js:setDefaultModel",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:server.js:processIssue",
+      "target": "function:server.js:run",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:server.js:watchTick",
+      "target": "function:server.js:run",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:server.js:watchTick",
+      "target": "function:server.js:processIssue",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:server.js:listProjects",
+      "target": "function:stats.js:withDb",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:server.js:server.arguments[0]",
+      "target": "function:server.js:probeAttach",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:server.js:server.arguments[0]",
+      "target": "function:stats.js:stats",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:server.js:server.arguments[0]",
+      "target": "function:stats.js:dayKey",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:server.js:server.arguments[0]",
+      "target": "function:server.js:listModels",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:server.js:server.arguments[0]",
+      "target": "function:server.js:setDefaultModel",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:server.js:server.arguments[0]",
+      "target": "function:server.js:listProjects",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:server.js:server.arguments[0]",
+      "target": "function:server.js:openTerminal",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:server.js:server.arguments[0]",
+      "target": "function:server.js:publishPages",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:server.js:server.arguments[0]",
+      "target": "function:server.js:watchTick",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:stats.js:dayKey",
+      "target": "function:stats.js:pad2",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:stats.js:stats",
+      "target": "function:stats.js:withDb",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:stats.js:stats",
+      "target": "function:stats.js:dayKey",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:stats.js:stats",
+      "target": "function:stats.js:modelString",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:stats.js:publicStats",
+      "target": "function:stats.js:stats",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:stats.js:writePublicStats",
+      "target": "function:stats.js:publicStats",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:stats.js",
+      "target": "function:stats.js:withDb",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:stats.js",
+      "target": "function:stats.js:pad2",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:stats.js",
+      "target": "function:stats.js:dayKey",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:stats.js",
+      "target": "function:stats.js:modelString",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:stats.js",
+      "target": "function:stats.js:stats",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:stats.js",
+      "target": "function:stats.js:publicStats",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:stats.js",
+      "target": "function:stats.js:writePublicStats",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:publish-stats.js",
+      "target": "function:publish-stats.js:run",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:server.js",
+      "target": "function:server.js:run",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:server.js",
+      "target": "function:server.js:readBody",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:server.js",
+      "target": "function:server.js:listModels",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:server.js",
+      "target": "function:server.js:setDefaultModel",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:server.js",
+      "target": "function:server.js:listProjects",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:server.js",
+      "target": "function:server.js:openTerminal",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:server.js",
+      "target": "function:server.js:probeAttach",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:server.js",
+      "target": "function:server.js:startJobInner",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:server.js",
+      "target": "function:server.js:publishPages",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:server.js",
+      "target": "function:server.js:processIssue",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:server.js",
+      "target": "function:server.js:watchTick",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:server.js",
+      "target": "function:server.js:server.arguments[0]",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:stats.js",
+      "target": "function:stats.js:withDb",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:stats.js",
+      "target": "function:stats.js:pad2",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:stats.js",
+      "target": "function:stats.js:dayKey",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:stats.js",
+      "target": "function:stats.js:modelString",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:stats.js",
+      "target": "function:stats.js:stats",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:stats.js",
+      "target": "function:stats.js:publicStats",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:stats.js",
+      "target": "function:stats.js:writePublicStats",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "pipeline:.github/workflows/pages.yml",
+      "target": "file:pages/index.html",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "pipeline:.github/workflows/pages.yml",
+      "target": "file:pages/app.js",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "pipeline:.github/workflows/pages.yml",
+      "target": "file:pages/style.css",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:server.js",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:publish-stats.js",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:install-autostart.sh",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:uninstall-autostart.sh",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:package.json",
+      "target": "file:server.js",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:install-autostart.sh",
+      "target": "file:server.js",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:install-autostart.sh",
+      "target": "file:publish-stats.js",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:uninstall-autostart.sh",
+      "target": "file:install-autostart.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:pages/app.js",
+      "target": "config:pages/data/stats.json",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:pages/index.html",
+      "target": "file:pages/app.js",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:pages/index.html",
+      "target": "file:pages/style.css",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:public/index.html",
+      "target": "file:public/app.js",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:public/index.html",
+      "target": "file:public/style.css",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "function:pages/app.js:boot",
+      "target": "function:pages/app.js:renderCards",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:pages/app.js:boot",
+      "target": "function:pages/app.js:drawDaily",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:pages/app.js:boot",
+      "target": "function:pages/app.js:drawDonut",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:pages/app.js:boot",
+      "target": "function:pages/app.js:drawHeatmap",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:pages/app.js:boot",
+      "target": "function:pages/app.js:fillCommands",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:public/app.js:boot",
+      "target": "function:public/app.js:loadHealth",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:public/app.js:boot",
+      "target": "function:public/app.js:loadStats",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:public/app.js:boot",
+      "target": "function:public/app.js:renderProjects",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:public/app.js:loadStats",
+      "target": "function:public/app.js:renderCards",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:public/app.js:loadStats",
+      "target": "function:public/app.js:drawDaily",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:public/app.js:loadStats",
+      "target": "function:public/app.js:drawDonut",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:public/app.js:loadStats",
+      "target": "function:public/app.js:drawHeatmap",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:public/app.js:loadStats",
+      "target": "function:public/app.js:renderTables",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:public/app.js:runPrompt",
+      "target": "function:public/app.js:pollJob",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:public/app.js:pollJob",
+      "target": "function:public/app.js:loadStats",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:pages/app.js",
+      "target": "function:pages/app.js:renderCards",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:pages/app.js",
+      "target": "function:pages/app.js:drawDaily",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:pages/app.js",
+      "target": "function:pages/app.js:drawDonut",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:pages/app.js",
+      "target": "function:pages/app.js:drawHeatmap",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:pages/app.js",
+      "target": "function:pages/app.js:fillCommands",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:pages/app.js",
+      "target": "function:pages/app.js:boot",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:public/app.js",
+      "target": "function:public/app.js:renderCards",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:public/app.js",
+      "target": "function:public/app.js:drawDaily",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:public/app.js",
+      "target": "function:public/app.js:drawDonut",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:public/app.js",
+      "target": "function:public/app.js:drawHeatmap",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:public/app.js",
+      "target": "function:public/app.js:renderTables",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:public/app.js",
+      "target": "function:public/app.js:fillSelect",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:public/app.js",
+      "target": "function:public/app.js:renderProjects",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:public/app.js",
+      "target": "function:public/app.js:runPrompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:public/app.js",
+      "target": "function:public/app.js:pollJob",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:public/app.js",
+      "target": "function:public/app.js:loadHealth",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:public/app.js",
+      "target": "function:public/app.js:loadStats",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:public/app.js",
+      "target": "function:public/app.js:boot",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:publish-stats.js",
+      "target": "file:stats.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:server.js",
+      "target": "file:stats.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:server.js:server.arguments[0]",
+      "target": "function:server.js:readBody",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ],
+  "layers": [
+    {
+      "id": "layer:ui-local",
+      "name": "Lokal Panel Arayüzü",
+      "description": "server.js'in 127.0.0.1:8787 üzerinde sunduğu lokal dashboard'un istemci katmanı: /api/* uç noktalarından istatistik ve sağlık verilerini çekip grafikleri çizer, prompt runner ve model değiştirme kontrollerini sağlar.",
+      "nodeIds": [
+        "file:public/index.html",
+        "file:public/app.js",
+        "file:public/style.css"
+      ]
+    },
+    {
+      "id": "layer:ui-pages",
+      "name": "GitHub Pages Salt-Okunur Yüzeyi",
+      "description": "GitHub Pages'e yayınlanan salt-okunur panel: statik HTML/CSS/JS iskeleti ve pages/app.js'in fetch ettiği scrub edilmiş stats.json anlık görüntüsü üzerinden komutları GitHub issue'ları olarak iletir.",
+      "nodeIds": [
+        "file:pages/index.html",
+        "file:pages/app.js",
+        "file:pages/style.css",
+        "config:pages/data/stats.json"
+      ]
+    },
+    {
+      "id": "layer:backend",
+      "name": "Backend: Sunucu, İstatistik ve Yayınlama",
+      "description": "Uygulamanın çekirdek Node.js tarafı: HTTP sunucusu ve JSON API (server.js), opencode SQLite veritabanından istatistik toplayan modül (stats.js) ve Pages için stats.json üretip push eden CLI betiği (publish-stats.js).",
+      "nodeIds": [
+        "file:server.js",
+        "file:stats.js",
+        "file:publish-stats.js"
+      ]
+    },
+    {
+      "id": "layer:infrastructure",
+      "name": "Altyapı, Otomasyon ve CI/CD",
+      "description": "Dağıtım ve çalıştırma katmanı: macOS launchd ile sunucu/saatlik publish servislerini kuran ve kaldıran kabuk betikleri ile pages/ klasörünü GitHub Pages'e dağıtan GitHub Actions iş akışı.",
+      "nodeIds": [
+        "file:install-autostart.sh",
+        "file:uninstall-autostart.sh",
+        "pipeline:.github/workflows/pages.yml"
+      ]
+    },
+    {
+      "id": "layer:config-docs",
+      "name": "Proje Yapılandırması ve Dokümantasyon",
+      "description": "Proje manifesti ve genel bakış dokümanı: ESM paket tanımıyla 'npm start' giriş noktasını belirleyen package.json; kurulum, API uç noktaları ve otomatik güncelleme akışını açıklayan README.",
+      "nodeIds": [
+        "config:package.json",
+        "document:README.md"
+      ]
+    }
+  ],
+  "tour": [
+    {
+      "order": 1,
+      "title": "Proje Genel Bakışı",
+      "description": "Tura README.md ile başlıyoruz: opencode-dashboard, opencode kullanımını görselleştiren ve komut göndermeyi sağlayan bir araç. İki yüzeyi var — lokal panel (http://127.0.0.1:8787, gerçek zamanlı istatistikler + doğrudan aksiyonlar) ve GitHub Pages (salt-okunur istatistikler; butonlar GitHub issue açar, Mac'te çalışan watcher bu issue'ları yakalayıp opencode'a komut olarak iletir). Bu iki yüzey ayrımı, tur boyunca anlayacağınız tüm mimarinin çatısını oluşturuyor.",
+      "nodeIds": [
+        "document:README.md"
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Proje Manifesti",
+      "description": "package.json, projenin nasıl çalıştığını tanımlayan mütevazı ama kritik dosya: paket ESM (type: module) olarak sunuluyor, 'npm start' komutu server.js'i başlatıyor ve engines alanı Node.js >= 22.5 şartı koyuyor — çünkü proje node:sqlite için bu yerleşik modüle güveniyor. Harici bağımlılık hiç yok; yani tüm uygulama sadece Node.js standart kütüphanesiyle yazılmış. Bu, Step 1'de sözü geçen 'kurulumu basit' iddiasının teknik temelidir.",
+      "nodeIds": [
+        "config:package.json"
+      ],
+      "languageLesson": "package.json'daki 'type: \"module\"' alanı, tüm .js dosyalarını CommonJS yerine ES modülü olarak yorumlatır; böylece import/export sözdizimi require/module.replace eder. 'engines' alanı ise kuruluma zorunluluk koymasa da beklenen Node sürümünü belgeleyen bir sözleşmedir."
+    },
+    {
+      "order": 3,
+      "title": "Uygulama Giriş Noktası: server.js",
+      "description": "server.js, uygulamanın kalbi ve tek gerçek giriş noktası: public/ klasörünü HTTP sunucusuyla servis eder, JSON API uç noktaları (sağlık, istatistik, model, proje, iş) sunar ve opencode süreçlerini 'iş' olarak çalıştırır. Ayrıca GitHub'daki 'opencode' etiketli issue'ları izleyen watcher'ı ve Pages istatistiklerinin otomatik yayınını da aynı süreç içinde yürütür. Grafiğin en yüksek fan-out'lu kod dosyası olması da şaşırtıcı değil — neredeyse her şey ona bağlı.",
+      "nodeIds": [
+        "file:server.js"
+      ]
+    },
+    {
+      "order": 4,
+      "title": "İstatistik Kalbi: stats.js",
+      "description": "server.js'in içeri aldığı (import ettiği) stats.js, grafiğin en yüksek fan-in'li düğümü: opencode'un SQLite veritabanından günlük/model/proje kırılımlı toplamları, gün-saat ısı haritasını ve son oturumları hesaplayan çekirdek modül. Her iki yüzey de verisini buradan alır — lokal panel ham stats çıktısını kullanır, Pages yüzeyi ise aynı modülün ürettiği gizlilik temizliğinden geçmiş (scrub edilmiş) publicStats/writePublicStats çıktısını. withDb, stats, publicStats ve writePublicStats fonksiyon hiyerarşisi, verinin ham SQL'den yayına hazır JSON'a yolculuğunu adım adım gösterir.",
+      "nodeIds": [
+        "file:stats.js"
+      ]
+    },
+    {
+      "order": 5,
+      "title": "Yerel Panel Arayüzü",
+      "description": "public/ klasörü, Step 3'teki server.js'in 127.0.0.1:8787 üzerinde sunduğu lokal dashboard'un istemci tarafı: index.html kart/grafik/ısı haritası iskeletini kurar, app.js /api/* uç noktalarından veri çekip SVG grafikleri çizer ve prompt runner ile iş çıktısını periyodik yoklar (pollJob → loadStats döngüsü). style.css koyu temayı :root CSS değişkenleriyle tanımlar. Bu üçlüyü birlikte okumak, 'sunucudan JSON çek → DOM'a çiz' kalıbının en sade halini gösterir.",
+      "nodeIds": [
+        "file:public/index.html",
+        "file:public/app.js",
+        "file:public/style.css"
+      ]
+    },
+    {
+      "order": 6,
+      "title": "Issue Watcher Döngüsü",
+      "description": "Projenin en yaratıcı fikri server.js içindeki watcher'dır: GitHub Pages'deki bir butona bastığınızda önceden doldurulmuş bir issue açılır; 60 saniyede bir çalışan watchTick, gh ile 'opencode' etiketli issue'ları listeler, processIssue ile komutu opencode run (--attach) üzerinden çalıştırır, sonucu yorum olarak yazar ve issue'yu kapatır. Böylece internete sadece salt-okunur bir statik site yayınlarken, kendi Mac'inizde tam yetkili komut çalıştırma yolu açılıyor — sunucu sizsiniz, anahtar kutusu da GitHub issue'ları.",
+      "nodeIds": [
+        "file:server.js"
+      ]
+    },
+    {
+      "order": 7,
+      "title": "Pages Veri Yayını",
+      "description": "publish-stats.js, Step 4'teki stats.js'in writePublicStats fonksiyonunu çağıran bir CLI betiği: pages/data/stats.json dosyasını üretir ve --push bayrağıyla bunu git üzerinden commit edip push eder. server.js de periyodik olarak aynı yayını kendi içinde tetikler. stats.json (totals, daily, models, projects, heatmap, updatedAt anahtarları) iki dünya arasındaki tek veri sözleşmesidir — istemci hiçbir zaman veritabanına dokunmaz, yalnızca bu scrub edilmiş anlık görüntüyü görür.",
+      "nodeIds": [
+        "file:publish-stats.js",
+        "config:pages/data/stats.json"
+      ]
+    },
+    {
+      "order": 8,
+      "title": "GitHub Pages Salt-Okunur Yüzeyi",
+      "description": "pages/ klasörü, her yerden erişilebilen ikinci arayüz: index.html aynı panel düzenini barındırır, app.js statik data/stats.json'u fetch edip grafikleri çizer, style.css ise public/style.css ile aynı tasarım dilini paylaşır. Fark, aksiyonların yönünde: lokal panel sunucuya POST atarken buradaki butonlar yalnızca GitHub issue URL'i açar — yani Step 6'daki watcher'ın giriş kapısı bu sayfada. Bu üç dosya Step 7'de itilen stats.json'u tüketerek döngüyü tamamlar.",
+      "nodeIds": [
+        "file:pages/index.html",
+        "file:pages/app.js",
+        "file:pages/style.css"
+      ]
+    },
+    {
+      "order": 9,
+      "title": "CI/CD: Pages Dağıtımı",
+      "description": "pages.yml GitHub Actions iş akışı, Step 8'deki statik yüzeyi nasıl yayınladığımızı anlatır: main dalına pages/ içinde değişiklik içeren bir push olduğunda (veya manuel tetiklendiğinde) resmî GitHub Pages aksiyonlarıyla checkout → configure-pages → upload-pages-artifact → deploy-pages hattını çalıştırır. Yani Mac'inizdeki server.js stats.json'u push eder, bu pipeline da değişiklik algılayıp sayfayı canlıya alır — otomatik güncelleme zincirinin son halkası.",
+      "nodeIds": [
+        "pipeline:.github/workflows/pages.yml"
+      ],
+      "languageLesson": "GitHub Actions YAML dosyaları 'on' ile tetikleyicileri (push + paths filtresi, workflow_dispatch), 'jobs' ile işleri ve 'steps' ile adımları tanımlar. Bu akış tek işli ve resmî aksiyonlara (actions/checkout, actions/deploy-pages) delegasyon yapan minimal bir dağıtım hattı örneğidir."
+    },
+    {
+      "order": 10,
+      "title": "macOS Otomasyon Betikleri",
+      "description": "Son durak, sistemi kurup kaldıran kabuk betikleri: install-autostart.sh, macOS launchd LaunchAgent plist dosyaları üreterek server.js'i (panel + watcher) oturum açılışında otomatik başlatır ve publish-stats.js'i saatte bir çalıştırır; uninstall-autostart.sh ise bu iki servisi bootout ile durdurup plist'leri siler. README'de anlatılan 'iki katmanlı otomatik güncelleme' (sunucu içi yayın + saatlik cron benzeri yayın) bu betiklerle kalıcı hale gelir. Böylece turun başındaki 'Mac'inde çalışan watcher'ın aslında kim tarafından ayakta tutulduğunu da öğrenmiş oldunuz.",
+      "nodeIds": [
+        "file:install-autostart.sh",
+        "file:uninstall-autostart.sh"
+      ],
+      "languageLesson": "launchd, macOS'un servis yöneticisidir: ~/Library/LaunchAgents altına yazılan XML plist dosyaları (KeepAlive, StartInterval gibi anahtarlarla) bir komutun oturum açılışında başlatılmasını veya periyodik çalışmasını sağlar; 'launchctl bootstrap/bootout' bu servisleri yükleyip kaldırır."
+    }
+  ]
+}

@@ -1,0 +1,818 @@
+{
+  "version": "1.0.0",
+  "analysisPolicy": "raw-bytes-v3",
+  "gitCommitHash": "372ddbe4624a5af3815ee641e7944a6b3b1cc027",
+  "generatedAt": "2026-12-20T19:34:03.077Z",
+  "files": {
+    ".github/workflows/pages.yml": {
+      "filePath": ".github/workflows/pages.yml",
+      "contentHash": "7bb222d4ff935fa263a343c7e26fc77d5e961ac6fb7ae624cea5edbc9c4078cb",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 33,
+      "hasStructuralAnalysis": false
+    },
+    "README.md": {
+      "filePath": "README.md",
+      "contentHash": "026a8909ada6da953d8f60d1939b63ae5708d26ed39be15aa5c205845c922f6f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 112,
+      "hasStructuralAnalysis": false
+    },
+    "install-autostart.sh": {
+      "filePath": "install-autostart.sh",
+      "contentHash": "35a5935c9859f94b0a0f8aa60a086fcb4611afe204067273e7a102881b9a84bb",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 57,
+      "hasStructuralAnalysis": false
+    },
+    "package.json": {
+      "filePath": "package.json",
+      "contentHash": "f837c2276ae00e308936c1c3958159f040b0ab412608f64b485d2c22d4206828",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": false
+    },
+    "pages/app.js": {
+      "filePath": "pages/app.js",
+      "contentHash": "08b9217d2cdce7881071043314b8ba3a4e1ede3755c40fbceaf6d049d48cb467",
+      "functions": [
+        {
+          "name": "$",
+          "params": [
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "esc",
+          "params": [
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "fmt",
+          "params": [
+            "n"
+          ],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "fmtCost",
+          "params": [
+            "n"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "toast",
+          "params": [
+            "msg"
+          ],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "openIssue",
+          "params": [
+            "title",
+            "cmdObj"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "renderCards",
+          "params": [
+            "t"
+          ],
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "drawDaily",
+          "params": [
+            "daily"
+          ],
+          "exported": false,
+          "lineCount": 31
+        },
+        {
+          "name": "drawDonut",
+          "params": [
+            "models"
+          ],
+          "exported": false,
+          "lineCount": 24
+        },
+        {
+          "name": "drawHeatmap",
+          "params": [
+            "hm"
+          ],
+          "exported": false,
+          "lineCount": 19
+        },
+        {
+          "name": "renderTables",
+          "params": [
+            "stats"
+          ],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "fillCommands",
+          "params": [
+            "stats"
+          ],
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "boot",
+          "params": [],
+          "exported": false,
+          "lineCount": 20
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 197,
+      "hasStructuralAnalysis": true
+    },
+    "pages/data/stats.json": {
+      "filePath": "pages/data/stats.json",
+      "contentHash": "b43e9dcdb0eae297991282ac86989723a125d5b1c7073e2d6c6127b181802125",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 1,
+      "hasStructuralAnalysis": false
+    },
+    "pages/index.html": {
+      "filePath": "pages/index.html",
+      "contentHash": "7f892f0288711592b494033a4a785e6337bdbd09713d29c2ee26c4164a64f985",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 82,
+      "hasStructuralAnalysis": false
+    },
+    "pages/style.css": {
+      "filePath": "pages/style.css",
+      "contentHash": "727204888f09282beb0f430e85ae64cb3c66dee8115c013c414b1a27b3a8ff07",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 209,
+      "hasStructuralAnalysis": false
+    },
+    "public/app.js": {
+      "filePath": "public/app.js",
+      "contentHash": "11df90dd1b630a036a1880c898c97beb14c61bfb6d5117f797b578e6b64abcb7",
+      "functions": [
+        {
+          "name": "$",
+          "params": [
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "esc",
+          "params": [
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "fmt",
+          "params": [
+            "n"
+          ],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "fmtCost",
+          "params": [
+            "n"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "timeAgo",
+          "params": [
+            "ms"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "toast",
+          "params": [
+            "msg"
+          ],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "api",
+          "params": [
+            "path",
+            "opts"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "renderCards",
+          "params": [
+            "t"
+          ],
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "drawDaily",
+          "params": [
+            "daily"
+          ],
+          "exported": false,
+          "lineCount": 37
+        },
+        {
+          "name": "drawDonut",
+          "params": [
+            "models"
+          ],
+          "exported": false,
+          "lineCount": 26
+        },
+        {
+          "name": "drawHeatmap",
+          "params": [
+            "hm"
+          ],
+          "exported": false,
+          "lineCount": 20
+        },
+        {
+          "name": "renderTables",
+          "params": [
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 16
+        },
+        {
+          "name": "fillSelect",
+          "params": [
+            "sel",
+            "models",
+            "current",
+            "withDefaultLabel"
+          ],
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "loadModels",
+          "params": [
+            "refresh"
+          ],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "loadConfig",
+          "params": [],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "fillRunnerDirs",
+          "params": [],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "renderProjects",
+          "params": [],
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "openTerminal",
+          "params": [
+            "dir",
+            "mode",
+            "sessionId"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "resumeSession",
+          "params": [
+            "dir",
+            "id"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "renderChips",
+          "params": [],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "runPrompt",
+          "params": [],
+          "exported": false,
+          "lineCount": 24
+        },
+        {
+          "name": "pollJob",
+          "params": [],
+          "exported": false,
+          "lineCount": 25
+        },
+        {
+          "name": "loadHealth",
+          "params": [],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "loadStats",
+          "params": [],
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "boot",
+          "params": [],
+          "exported": false,
+          "lineCount": 17
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 366,
+      "hasStructuralAnalysis": true
+    },
+    "public/index.html": {
+      "filePath": "public/index.html",
+      "contentHash": "6e757021ad47d0e88cae649cec48a188af65f1a33113ed449015ee6648bdb262",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 114,
+      "hasStructuralAnalysis": false
+    },
+    "public/style.css": {
+      "filePath": "public/style.css",
+      "contentHash": "e01a36ff042abe57e382f1e8b6164ad41db1b9f1351f9c8f5ba3da3446e26790",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 188,
+      "hasStructuralAnalysis": false
+    },
+    "publish-stats.js": {
+      "filePath": "publish-stats.js",
+      "contentHash": "68d92db6d64abc84c63d5b2660cada9966076b3063218b712e42c1eecf9baeef",
+      "functions": [
+        {
+          "name": "run",
+          "params": [
+            "cmd",
+            "args"
+          ],
+          "exported": false,
+          "lineCount": 10
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "node:fs",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "node:path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "node:child_process",
+          "specifiers": [
+            "spawn"
+          ]
+        },
+        {
+          "source": "node:url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        },
+        {
+          "source": "./stats.js",
+          "specifiers": [
+            "writePublicStats"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 35,
+      "hasStructuralAnalysis": true
+    },
+    "server.js": {
+      "filePath": "server.js",
+      "contentHash": "04d7d79f6ec65568f72e3655445c7011e4a7de25764779a63e9d28f5209f5f7e",
+      "functions": [
+        {
+          "name": "run",
+          "params": [
+            "cmd",
+            "args",
+            "cwd"
+          ],
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "json",
+          "params": [
+            "res",
+            "code",
+            "obj"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "readBody",
+          "params": [
+            "req"
+          ],
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "stripJsonc",
+          "params": [
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "readConfig",
+          "params": [],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "modelsFromConfig",
+          "params": [],
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "listModels",
+          "params": [],
+          "exported": false,
+          "lineCount": 18
+        },
+        {
+          "name": "setDefaultModel",
+          "params": [
+            "model",
+            "target"
+          ],
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "listProjects",
+          "params": [],
+          "exported": false,
+          "lineCount": 20
+        },
+        {
+          "name": "appleEsc",
+          "params": [
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "openTerminal",
+          "params": [
+            "dir",
+            "mode",
+            "sessionId"
+          ],
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "probeAttach",
+          "params": [],
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "capAppend",
+          "params": [
+            "job",
+            "field",
+            "text"
+          ],
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "startJob",
+          "params": [],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "startJobInner",
+          "params": [],
+          "exported": false,
+          "lineCount": 68
+        },
+        {
+          "name": "jobPublic",
+          "params": [
+            "job"
+          ],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "getRepoSlug",
+          "params": [],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "publishPages",
+          "params": [],
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "parseCommand",
+          "params": [
+            "body"
+          ],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "resolveDir",
+          "params": [
+            "cmd"
+          ],
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "sleep",
+          "params": [
+            "ms"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "processIssue",
+          "params": [
+            "issue"
+          ],
+          "exported": false,
+          "lineCount": 34
+        },
+        {
+          "name": "watchTick",
+          "params": [],
+          "exported": false,
+          "lineCount": 29
+        },
+        {
+          "name": "opencodeVersion",
+          "params": [],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "server.arguments[0]",
+          "params": [
+            "req",
+            "res"
+          ],
+          "exported": false,
+          "lineCount": 74
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "node:http",
+          "specifiers": [
+            "http"
+          ]
+        },
+        {
+          "source": "node:fs",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "node:os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "node:path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "node:child_process",
+          "specifiers": [
+            "spawn",
+            "execFile"
+          ]
+        },
+        {
+          "source": "node:url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        },
+        {
+          "source": "./stats.js",
+          "specifiers": [
+            "stats",
+            "writePublicStats",
+            "withDb",
+            "dayKey",
+            "DB_SRC"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 509,
+      "hasStructuralAnalysis": true
+    },
+    "stats.js": {
+      "filePath": "stats.js",
+      "contentHash": "7028460b6fb2b558feae2a72d5a7deddc6bbaa08c309eedde206b3b8bef83e66",
+      "functions": [
+        {
+          "name": "withDb",
+          "params": [
+            "fn"
+          ],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "pad2",
+          "params": [
+            "n"
+          ],
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "dayKey",
+          "params": [
+            "ms"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "modelString",
+          "params": [
+            "m"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "stats",
+          "params": [],
+          "exported": true,
+          "lineCount": 116
+        },
+        {
+          "name": "publicStats",
+          "params": [],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "writePublicStats",
+          "params": [
+            "file"
+          ],
+          "exported": true,
+          "lineCount": 13
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "node:fs",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "node:os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "node:path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "node:sqlite",
+          "specifiers": [
+            "DatabaseSync"
+          ]
+        }
+      ],
+      "exports": [
+        "DB_SRC",
+        "DAY",
+        "withDb",
+        "pad2",
+        "dayKey",
+        "modelString",
+        "stats",
+        "publicStats",
+        "writePublicStats"
+      ],
+      "totalLines": 185,
+      "hasStructuralAnalysis": true
+    },
+    "uninstall-autostart.sh": {
+      "filePath": "uninstall-autostart.sh",
+      "contentHash": "acc15d1c7dbca20620cfce7a96e2152696501425b960fc7719113a0868d2ed6a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": false
+    }
+  }
+}

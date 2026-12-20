@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "algorithm": "louvain",
+  "totalFiles": 15,
+  "totalBatches": 4,
+  "exportsByPath": {
+    "pages/app.js": [],
+    "public/app.js": [],
+    "publish-stats.js": [],
+    "server.js": [],
+    "stats.js": [
+      "DB_SRC",
+      "DAY",
+      "withDb",
+      "pad2",
+      "dayKey",
+      "modelString",
+      "stats",
+      "publicStats",
+      "writePublicStats"
+    ]
+  },
+  "batches": [
+    {
+      "batchIndex": 1,
+      "files": [
+        {
+          "path": "publish-stats.js",
+          "language": "javascript",
+          "sizeLines": 34,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server.js",
+          "language": "javascript",
+          "sizeLines": 508,
+          "fileCategory": "code"
+        },
+        {
+          "path": "stats.js",
+          "language": "javascript",
+          "sizeLines": 184,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        "publish-stats.js": [
+          "stats.js"
+        ],
+        "server.js": [
+          "stats.js"
+        ],
+        "stats.js": []
+      },
+      "neighborMap": {}
+    },
+    {
+      "batchIndex": 2,
+      "files": [
+        {
+          "path": ".github/workflows/pages.yml",
+          "language": "yaml",
+          "sizeLines": 32,
+          "fileCategory": "infra"
+        }
+      ],
+      "batchImportData": {
+        ".github/workflows/pages.yml": []
+      },
+      "neighborMap": {}
+    },
+    {
+      "batchIndex": 3,
+      "files": [
+        {
+          "path": "README.md",
+          "language": "markdown",
+          "sizeLines": 111,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "install-autostart.sh",
+          "language": "shell",
+          "sizeLines": 56,
+          "fileCategory": "script"
+        },
+        {
+          "path": "package.json",
+          "language": "json",
+          "sizeLines": 14,
+          "fileCategory": "config"
+        },
+        {
+          "path": "uninstall-autostart.sh",
+          "language": "shell",
+          "sizeLines": 8,
+          "fileCategory": "script"
+        }
+      ],
+      "batchImportData": {
+        "README.md": [],
+        "install-autostart.sh": [],
+        "package.json": [],
+        "uninstall-autostart.sh": []
+      },
+      "neighborMap": {}
+    },
+    {
+      "batchIndex": 4,
+      "files": [
+        {
+          "path": "pages/app.js",
+          "language": "javascript",
+          "sizeLines": 196,
+          "fileCategory": "code"
+        },
+        {
+          "path": "pages/data/stats.json",
+          "language": "json",
+          "sizeLines": 0,
+          "fileCategory": "config"
+        },
+        {
+          "path": "pages/index.html",
+          "language": "html",
+          "sizeLines": 81,
+          "fileCategory": "markup"
+        },
+        {
+          "path": "pages/style.css",
+          "language": "css",
+          "sizeLines": 208,
+          "fileCategory": "markup"
+        },
+        {
+          "path": "public/app.js",
+          "language": "javascript",
+          "sizeLines": 365,
+          "fileCategory": "code"
+        },
+        {
+          "path": "public/index.html",
+          "language": "html",
+          "sizeLines": 113,
+          "fileCategory": "markup"
+        },
+        {
+          "path": "public/style.css",
+          "language": "css",
+          "sizeLines": 187,
+          "fileCategory": "markup"
+        }
+      ],
+      "batchImportData": {
+        "pages/app.js": [],
+        "pages/data/stats.json": [],
+        "pages/index.html": [],
+        "pages/style.css": [],
+        "public/app.js": [],
+        "public/index.html": [],
+        "public/style.css": []
+      },
+      "neighborMap": {}
+    }
+  ]
+}

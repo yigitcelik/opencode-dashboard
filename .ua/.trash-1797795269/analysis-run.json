@@ -1,0 +1,17 @@
+{
+  "runId": "04df0da0-ceaa-415a-b3a8-f67b524a2317",
+  "projectRoot": "/Users/yigitcelik/src/opencode-dashboard",
+  "inputIdentity": "4297778144d857457360cb0d3c326bde7bb441d30c84743bb4229803fb26d330",
+  "configuration": {
+    "mode": "full",
+    "outputLanguage": "tr",
+    "exclude": [],
+    "review": false
+  },
+  "context": {
+    "configurationFile": "/Users/yigitcelik/Desktop/github/opencode-dashboard/.ua/intermediate/analysis-config.json"
+  },
+  "selectionDigest": "5e5ffa46fe07ba4a1fcb20ae3130933863d0a7eb3b6d276c89cdaa5b23a6e0ad",
+  "manifestFile": "batches.json",
+  "manifestDigest": "fdabd5908eaddd4526e4443b02fb04ad2bd8a79fda7bce0b000e7287563ef284"
+}

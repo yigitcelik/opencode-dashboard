@@ -1,0 +1,179 @@
+{
+  "nodes": [
+    {
+      "id": "file:publish-stats.js",
+      "summary": "stats.js'teki writePublicStats ile GitHub Pages için pages/data/stats.json verisini üreten CLI betiği; --push bayrağı verildiğinde üretilen dosyayı git ile commit edip push eder.",
+      "tags": ["cli", "entry-point", "yayinlama", "otomasyon"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:publish-stats.js:run",
+      "summary": "spawn ile bir komut çalıştırıp stdout'u toplayan Promise sarmalayıcısı; çıkış kodu 0 ise stdout ile resolve, değilse stderr ile reject eder.",
+      "tags": ["utility", "child-process", "promise"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:server.js",
+      "summary": "Dashboard'un HTTP sunucusu ve uygulama giriş noktası: public/ klasörünü servis eder, JSON API (sağlık, istatistik, model, proje, iş uç noktaları) üzerinden opencode süreçlerini iş olarak çalıştırır, GitHub'daki 'opencode' etiketli issue'ları izler ve Pages istatistiklerini otomatik yayınlar.",
+      "tags": ["entry-point", "api-handler", "sunucu", "job-runner", "otomasyon"],
+      "complexity": "complex",
+      "languageNotes": "Harici bağımlılık olmadan node:http, node:sqlite ve node:child_process kullanır; router/middleware yerine /api/* yolları if zinciriyle yönlendirilir, statik dosyalar path traversal kontrolüyle public/ altından akıtılır."
+    },
+    {
+      "id": "function:server.js:run",
+      "summary": "Zaman aşımlı spawn sarmalayıcısı: komutu çalıştırır, stdout/stderr'i toplar, süre dolunca süreci öldürür ve sıfır olmayan çıkışta hata mesajıyla reject eder.",
+      "tags": ["utility", "child-process", "promise"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:server.js:readBody",
+      "summary": "İstek gövdesini en fazla 256 KB olacak şekilde okuyup JSON olarak ayrıştıran Promise döndürür; gövde çok büyükse veya JSON geçersizse reject eder.",
+      "tags": ["middleware", "serialization", "validation"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:server.js:listModels",
+      "summary": "'opencode models' komutunu çalıştırıp kullanılabilir model listesini döndürür; sonucu 5 dakika önbelleğe alır ve CLI erişilemezse modelsFromConfig() ile opencode config'inden yedek liste üretir.",
+      "tags": ["service", "cache", "cli"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:server.js:setDefaultModel",
+      "summary": "opencode config dosyasında (jsonc veya json) 'model' ya da 'small_model' anahtarını regex ile yerinde günceller; model adını doğrular ve güncellenmiş değerleri döndürür.",
+      "tags": ["config", "validation", "serialization"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:server.js:listProjects",
+      "summary": "PROJECTS_ROOT altındaki klasörleri opencode SQLite veritabanındaki oturum dizinleriyle birleştirip tekilleştirilmiş, ada göre sıralı proje listesini (git bayrağıyla) döndürür.",
+      "tags": ["data-model", "kesif", "sqlite"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:server.js:openTerminal",
+      "summary": "macOS'ta osascript ile Terminal'de yeni sekme açıp verilen dizinde opencode'u (mode'a göre -c veya --session seçenekli) başlatır; dizin ve session id doğrulaması yapar.",
+      "tags": ["otomasyon", "terminal", "macos"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:server.js:probeAttach",
+      "summary": "opencode attach sunucusunun (varsayılan http://127.0.0.1:4096) erişilebilir olup olmadığını 500 ms zaman aşımlı HTTP isteğiyle yoklar ve sonucu 15 saniye önbelleğe alır.",
+      "tags": ["healthcheck", "network", "cache"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:server.js:startJobInner",
+      "summary": "İş kaydı oluşturup 'opencode run --format json' sürecini başlatır; stdout'u satır satır JSON olaylarına ayırıp metin/hata/maliyet çıktısını iş nesnesine yazar, 10 dakikalık zaman aşımı koruması ve 30 dakikadan eski işlerin temizliğini yönetir.",
+      "tags": ["job-runner", "child-process", "event-handler", "streaming"],
+      "complexity": "moderate",
+      "languageNotes": "JSON satırlarını parçalı stdin verisinden ayırmak için lineBuf tamponu kullanılır; tam olmayan son satır bir sonraki veri parçasına taşınır."
+    },
+    {
+      "id": "function:server.js:publishPages",
+      "summary": "Kamuya açık istatistikleri pages/data/stats.json dosyasına yazar; veri gerçekten değiştiyse git add/commit/push zinciriyle GitHub Pages'i günceller ve değişim durumunu döndürür.",
+      "tags": ["yayinlama", "git", "otomasyon"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:server.js:processIssue",
+      "summary": "GitHub issue gövdesinden komutu (```opencode bloğu veya ham JSON) ayrıştırır; model değişikliği uygular ya da prompt'u iş olarak çalıştırıp sonucunu bekler, ardından çıktıyı yorum olarak ekleyerek issue'yu gh CLI ile kapatır.",
+      "tags": ["github", "otomasyon", "api-handler"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:server.js:watchTick",
+      "summary": "Issue watcher'ın tek turu: 'opencode' etiketini oluşturur, gh CLI ile açık etiketli issue'ları listeler, her biri için processIssue çalıştırır ve başarısızlıklarda issue'ya hata yorumu yazıp kapatır.",
+      "tags": ["github", "watcher", "otomasyon", "event-handler"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:server.js:server.arguments[0]",
+      "summary": "Merkezi HTTP istek işleyicisi: /api/* uç noktalarını (health, stats, export, models, config, model, projects, sessions, prompt, jobs, jobs/:id/kill, terminal, publish, watch) yönlendirir; diğer GET isteklerinde path traversal korumasıyla public/ altındaki statik dosyaları servis eder.",
+      "tags": ["api-handler", "routing", "middleware"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:stats.js",
+      "summary": "opencode'un SQLite veritabanından kullanım istatistiklerini üreten çekirdek modül: günlük/model/proje kırılımlı toplamlar, gün-saat ısı haritası ve son oturumları hesaplar; Pages için gizliliği temizlenmiş (scrub edilmiş) stats.json yayını da burada yapılır.",
+      "tags": ["data-model", "sqlite", "aggregation", "utility"],
+      "complexity": "moderate",
+      "languageNotes": "node:sqlite DatabaseSync ile ana veritabanının geçici klasöre kopyası açılır (-wal/-shm yan dosyaları dahil); böylece canlı veritabanı kilitlenmeden okuma yapılır."
+    },
+    {
+      "id": "function:stats.js:withDb",
+      "summary": "opencode.db dosyasını (-wal/-shm yan dosyalarıyla) geçici bir klasöre kopyalar, node:sqlite ile açıp geri çağırmaya verir; işlem bitince bağlantıyı kapatıp geçici klasörü siler.",
+      "tags": ["utility", "sqlite", "izolasyon"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:stats.js:pad2",
+      "summary": "Sayıyı iki haneye sıfır ile doldurur (ör. 3 → \"03\"); tarih anahtarları için kullanılır.",
+      "tags": ["utility", "formatlama"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:stats.js:dayKey",
+      "summary": "Milli saniye zaman damgasını yerel saatle \"YYYY-MM-DD\" biçiminde gün anahtarına çevirir.",
+      "tags": ["utility", "tarih", "formatlama"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:stats.js:modelString",
+      "summary": "Databazda string veya JSON olarak saklanabilen model alanını \"providerID/id\" biçimine normalize eder.",
+      "tags": ["utility", "normalizasyon", "serialization"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:stats.js:stats",
+      "summary": "Veritabanı kopyası üzerinde tam dashboard istatistik setini üretir: toplam token/maliyet, son 30 günün günlük serisi, model ve proje kırılımları, gün×saat ısı haritası ve son 20 oturum.",
+      "tags": ["aggregation", "sqlite", "data-model", "raporlama"],
+      "complexity": "complex",
+      "languageNotes": "Mesaj verisi JSON olarak ayrıştırılırken bozuk kayıtlar sessizce atlanır; heatmap 7×24 boyutlu {token, mesaj, maliyet} hücrelerinden oluşur."
+    },
+    {
+      "id": "function:stats.js:publicStats",
+      "summary": "Pages için paylaşıma uygun istatistik kümesini üretir: oturum başlıkları ve tam dosya yolları gibi hassas alanlar çıkarılır, yalnızca kırılımlı toplamlar korunur.",
+      "tags": ["privacy", "aggregation", "serialization"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:stats.js:writePublicStats",
+      "summary": "publicStats() çıktısını verilen dosyaya yazar; updatedAt hariç mevcut içerikle karşılaştırıp yalnızca veri gerçekten değiştiyse yazar ve değişim durumunu boolean döndürür.",
+      "tags": ["serialization", "filesystem", "karsilastirma"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {"source": "file:publish-stats.js", "target": "function:publish-stats.js:run", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:publish-stats.js", "target": "function:stats.js:writePublicStats", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:server.js:publishPages", "target": "function:server.js:run", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:server.js:publishPages", "target": "function:stats.js:writePublicStats", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:server.js:processIssue", "target": "function:server.js:setDefaultModel", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:server.js:processIssue", "target": "function:server.js:run", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:server.js:watchTick", "target": "function:server.js:run", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:server.js:watchTick", "target": "function:server.js:processIssue", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:server.js:listProjects", "target": "function:stats.js:withDb", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:server.js:server.arguments[0]", "target": "function:server.js:probeAttach", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:server.js:server.arguments[0]", "target": "function:stats.js:stats", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:server.js:server.arguments[0]", "target": "function:stats.js:dayKey", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:server.js:server.arguments[0]", "target": "function:server.js:listModels", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:server.js:server.arguments[0]", "target": "function:server.js:setDefaultModel", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:server.js:server.arguments[0]", "target": "function:server.js:listProjects", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:server.js:server.arguments[0]", "target": "function:server.js:openTerminal", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:server.js:server.arguments[0]", "target": "function:server.js:publishPages", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:server.js:server.arguments[0]", "target": "function:server.js:watchTick", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:stats.js:dayKey", "target": "function:stats.js:pad2", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:stats.js:stats", "target": "function:stats.js:withDb", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:stats.js:stats", "target": "function:stats.js:dayKey", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:stats.js:stats", "target": "function:stats.js:modelString", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:stats.js:publicStats", "target": "function:stats.js:stats", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:stats.js:writePublicStats", "target": "function:stats.js:publicStats", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:stats.js", "target": "function:stats.js:withDb", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:stats.js", "target": "function:stats.js:pad2", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:stats.js", "target": "function:stats.js:dayKey", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:stats.js", "target": "function:stats.js:modelString", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:stats.js", "target": "function:stats.js:stats", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:stats.js", "target": "function:stats.js:publicStats", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:stats.js", "target": "function:stats.js:writePublicStats", "type": "exports", "direction": "forward", "weight": 0.8}
+  ]
+}

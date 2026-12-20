@@ -1,0 +1,155 @@
+{
+  "importMap": {
+    ".github/workflows/pages.yml": [],
+    "README.md": [],
+    "install-autostart.sh": [],
+    "package.json": [],
+    "pages/app.js": [],
+    "pages/data/stats.json": [],
+    "pages/index.html": [],
+    "pages/style.css": [],
+    "public/app.js": [],
+    "public/index.html": [],
+    "public/style.css": [],
+    "publish-stats.js": [
+      "stats.js"
+    ],
+    "server.js": [
+      "stats.js"
+    ],
+    "stats.js": [],
+    "uninstall-autostart.sh": []
+  },
+  "namespaceImportMap": {
+    ".github/workflows/pages.yml": [],
+    "README.md": [],
+    "install-autostart.sh": [],
+    "package.json": [],
+    "pages/app.js": [],
+    "pages/data/stats.json": [],
+    "pages/index.html": [],
+    "pages/style.css": [],
+    "public/app.js": [],
+    "public/index.html": [],
+    "public/style.css": [],
+    "publish-stats.js": [],
+    "server.js": [],
+    "stats.js": [],
+    "uninstall-autostart.sh": []
+  },
+  "csharpNamespaces": {},
+  "contentDigest": "12f68113c954102c03fbea91b413344e3a1cb254b8f456c6409150378964f28d",
+  "excludePatterns": [],
+  "excludeAnalysisData": true,
+  "files": [
+    {
+      "path": ".github/workflows/pages.yml",
+      "language": "yaml",
+      "sizeLines": 32,
+      "fileCategory": "infra"
+    },
+    {
+      "path": "README.md",
+      "language": "markdown",
+      "sizeLines": 111,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "install-autostart.sh",
+      "language": "shell",
+      "sizeLines": 56,
+      "fileCategory": "script"
+    },
+    {
+      "path": "package.json",
+      "language": "json",
+      "sizeLines": 14,
+      "fileCategory": "config"
+    },
+    {
+      "path": "pages/app.js",
+      "language": "javascript",
+      "sizeLines": 196,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pages/data/stats.json",
+      "language": "json",
+      "sizeLines": 0,
+      "fileCategory": "config"
+    },
+    {
+      "path": "pages/index.html",
+      "language": "html",
+      "sizeLines": 81,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "pages/style.css",
+      "language": "css",
+      "sizeLines": 208,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "public/app.js",
+      "language": "javascript",
+      "sizeLines": 365,
+      "fileCategory": "code"
+    },
+    {
+      "path": "public/index.html",
+      "language": "html",
+      "sizeLines": 113,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "public/style.css",
+      "language": "css",
+      "sizeLines": 187,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "publish-stats.js",
+      "language": "javascript",
+      "sizeLines": 34,
+      "fileCategory": "code"
+    },
+    {
+      "path": "server.js",
+      "language": "javascript",
+      "sizeLines": 508,
+      "fileCategory": "code"
+    },
+    {
+      "path": "stats.js",
+      "language": "javascript",
+      "sizeLines": 184,
+      "fileCategory": "code"
+    },
+    {
+      "path": "uninstall-autostart.sh",
+      "language": "shell",
+      "sizeLines": 8,
+      "fileCategory": "script"
+    }
+  ],
+  "totalFiles": 15,
+  "filteredByIgnore": 0,
+  "estimatedComplexity": "small",
+  "failures": [],
+  "importFailures": [],
+  "name": "opencode-dashboard",
+  "description": "opencode kullanımını görselleştiren ve komut göndermeyi sağlayan, harici bağımlılığı olmayan yerel dashboard: token istatistikleri ve tek tıkla aksiyonlar sunar. GitHub Pages üzerinden salt-okunur istatistikler yayınlar; Mac'te çalışan watcher, açılan GitHub issue'larını yakalayarak opencode'a komut iletir.",
+  "languages": [
+    "css",
+    "html",
+    "javascript",
+    "json",
+    "markdown",
+    "shell",
+    "yaml"
+  ],
+  "frameworks": [
+    "GitHub Actions"
+  ]
+}

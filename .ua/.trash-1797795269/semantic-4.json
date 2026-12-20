@@ -1,0 +1,192 @@
+{
+  "nodes": [
+    {
+      "id": "file:pages/app.js",
+      "summary": "GitHub Pages salt-okunur yüzeyinin istemci JavaScript'i: data/stats.json'u fetch edip kartları, SVG grafikleri ve ısı haritasını çizer; butonlar üzerinden önceden doldurulmuş GitHub issue'ları açarak Mac'teki watcher'a komut iletir.",
+      "tags": ["dashboard", "visualization", "event-handler", "github-issues"],
+      "complexity": "moderate",
+      "languageNotes": "Modül sistemi yok; dosya sonundaki doğrudan boot() çağrısıyla çalışan klasik browser script. Grafikler harici kütüphane olmadan elle üretilen SVG string'leriyle çiziliyor."
+    },
+    {
+      "id": "function:pages/app.js:renderCards",
+      "summary": "Toplam/girdi/çıktı/reasoning token, cache ve maliyet özet değerlerini vurgulu kart HTML'leri olarak üst bilgi kartlarına yazar.",
+      "tags": ["visualization", "dashboard", "dom-rendering"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:pages/app.js:drawDaily",
+      "summary": "Son 30 günün günlük token kullanımını elle hesaplanan SVG geometrisiyle çubuk grafik olarak çizer; çubuk başına hover tooltip'i üretir.",
+      "tags": ["visualization", "svg", "chart"],
+      "complexity": "moderate",
+      "languageNotes": "Chart.js gibi bir kütüphane yerine viewBox, ölçekleme ve <title> tooltip'leri manuel hesaplanıyor."
+    },
+    {
+      "id": "function:pages/app.js:drawDonut",
+      "summary": "Son 90 günün model dağılımını SVG donut grafik olarak çizer; ilk 7 modeli ayrı, kalanını 'diğer' dilimi olarak gösterir ve yanına renk legend'ı basar.",
+      "tags": ["visualization", "svg", "chart"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:pages/app.js:drawHeatmap",
+      "summary": "Gün × saat aktivite ızgarasını token miktarıyla orantılı opaklıkta boyar; karekök ölçek kullanır ve en yoğun hücrelere 'hot' sınıfı ekler.",
+      "tags": ["visualization", "heatmap", "dom-rendering"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:pages/app.js:fillCommands",
+      "summary": "İstatistik verisinden model ve proje <option> listelerini doldurur, hızlı komut butonlarını üretip tıklayınca GitHub issue açan handler'ları bağlar.",
+      "tags": ["event-handler", "dom-rendering", "github-issues"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:pages/app.js:boot",
+      "summary": "Giriş noktası: cache-busting sorgusuyla data/stats.json'u çeker, başarı halinde tüm bölümleri (kartlar, grafikler, ısı haritası, tablolar, komutlar) sırayla render eder; hata durumunda hata mesajı gösterir.",
+      "tags": ["entry-point", "fetch", "orchestration"],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:pages/data/stats.json",
+      "summary": "GitHub Pages yüzeyine yayınlanan istatistik veri anlık görüntüsü; totals, daily, models, projects, heatmap ve updatedAt üst düzey anahtarlarını içerir ve pages/app.js tarafından fetch edilir.",
+      "tags": ["configuration", "data-snapshot", "dashboard"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:pages/index.html",
+      "type": "file",
+      "name": "index.html",
+      "filePath": "pages/index.html",
+      "summary": "GitHub Pages salt-okunur panelinin HTML iskeleti: kart alanı, günlük grafik, donut, ısı haritası ve projeler tablosu ile komut gönderme / model değiştirme / hızlı komut panellerini barındırır; script ve link etiketleriyle app.js ve style.css'i yükler.",
+      "tags": ["markup", "entry-point", "dashboard", "frontend"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:pages/style.css",
+      "type": "file",
+      "name": "style.css",
+      "filePath": "pages/style.css",
+      "summary": "GitHub Pages yüzeyinin koyu tema CSS'i: :root CSS değişkenleriyle renk paleti tanımlar; sticky header, panel, kart, tablo, grafik ve ısı haritası stillerini içerir.",
+      "tags": ["styling", "dark-theme", "css-variables", "frontend"],
+      "complexity": "moderate",
+      "languageNotes": "Tema tamamen CSS custom properties (:root değişkenleri) üzerinden yönetiliyor; backdrop-filter ile blur'lu yapışkan header kullanıyor."
+    },
+    {
+      "id": "file:public/app.js",
+      "summary": "server.js'in sunduğu lokal dashboard'un istemci JavaScript'i: /api/* uç noktalarından istatistik, sağlık, ayar ve model verilerini çeker; prompt'u runner'a gönderip iş çıktısını periyodik yoklar, varsayılan modeli değiştirir ve projeleri terminalde açar.",
+      "tags": ["dashboard", "api-client", "visualization", "event-handler"],
+      "complexity": "complex",
+      "languageNotes": "Modül sistemi olmayan klasik browser script; tek bir state nesnesi üzerinden ilerler ve setInterval ile hem job poll hem otomatik yenileme zamanlar."
+    },
+    {
+      "id": "function:public/app.js:renderCards",
+      "summary": "Toplam/girdi/çıktı/reasoning token, cache ve maliyet özetini localStorage ve sunucudan gelen verilerle vurgulu kart HTML'leri olarak basar.",
+      "tags": ["visualization", "dashboard", "dom-rendering"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:public/app.js:drawDaily",
+      "summary": "Son 30 günün günlük token kullanımını SVG çubuk grafik olarak çizelgeler; input/output/reasoning yığılması ve çubuk başına tooltip'i manuel geometriyle hesaplar.",
+      "tags": ["visualization", "svg", "chart"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:public/app.js:drawDonut",
+      "summary": "Model dağılımını SVG donut grafik olarak çizer; ilk 7 modeli ayrı, kalanını 'diğer' dilimiyle toplar ve yüzdeli legend satırlarını üretir.",
+      "tags": ["visualization", "svg", "chart"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:public/app.js:drawHeatmap",
+      "summary": "Gün × saat aktivite ızgarasını token yoğunluğuna göre karekök ölçekli opaklıklarla boyar ve en sıcak hücreleri işaretler.",
+      "tags": ["visualization", "heatmap", "dom-rendering"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:public/app.js:renderTables",
+      "summary": "Projeler ve son oturumlar tablolarını HTML olarak doldurur; her oturum satırına 'Devam' butonu ekleyip resumeSession handler'ına bağlar.",
+      "tags": ["dom-rendering", "event-handler", "dashboard"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:public/app.js:fillSelect",
+      "summary": "Model kimliklerini provider önekiyle gruplayıp <select> içine <optgroup> yapısıyla doldurur; varsayılan 'inherit' seçeneği ve mevcut değeri seçili getirme desteği sunar.",
+      "tags": ["dom-rendering", "select", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:public/app.js:renderProjects",
+      "summary": "Projeler kökü altındaki projeleri listeler; her projeye terminalde opencode açma, son oturumu devam ettirme ve prompt paneline taşıma butonları ekleyip tıklama handler'larını bağlar.",
+      "tags": ["dom-rendering", "event-handler", "project-list"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:public/app.js:runPrompt",
+      "summary": "Prompt alanındaki metni seçimlerle (dizin, model, auto-approve, MCP) POST /api/run ile runner'a gönderir; job kimliğini kaydedip pollJob ile çıktılama zamanlayıcısını başlatır.",
+      "tags": ["api-client", "job-runner", "event-handler"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:public/app.js:pollJob",
+      "summary": "Çalışan işin durumunu periyodik yoklar; iş çıktısının son satırlarını canlı terminal görünümüne yazar, iş bitince poll'u durdurup özet gösterir, iş kaybolunca (404) zamanlayıcıyı keser ve istatistikleri tazeler.",
+      "tags": ["api-client", "polling", "job-runner"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:public/app.js:loadHealth",
+      "summary": "/api/health ucundan sunucu sağlık bilgisini (opencode sürümü, db boyutu, oturum sayısı) çekip üst durum çubuğundaki chip ve alanları günceller.",
+      "tags": ["api-client", "monitoring", "dashboard"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:public/app.js:loadStats",
+      "summary": "/api/stats ucundan istatistikleri çekip kartları ve tüm grafikleri yeniden render eder; hata durumunda toast ile bildirir.",
+      "tags": ["api-client", "visualization", "orchestration"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:public/app.js:boot",
+      "summary": "Açılış dizisi: hızlı komut çiplerini basar, sağlık/ayar/model/proje/istatistik verilerini yükler ve sağlık ile istatistikler için otomatik yenileme zamanlayıcılarını kurar.",
+      "tags": ["entry-point", "orchestration", "dashboard"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:public/index.html",
+      "type": "file",
+      "name": "index.html",
+      "filePath": "public/index.html",
+      "summary": "Lokal panelin HTML iskeleti: istatistik sütunu (kartlar, günlük grafik, donut, ısı haritası, projeler ve son oturumlar tabloları) ile kontrol sütununu (model değiştirme, prompt runner, proje listesi) barındırır; app.js ve style.css'i yükler.",
+      "tags": ["markup", "entry-point", "dashboard", "frontend"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:public/style.css",
+      "type": "file",
+      "name": "style.css",
+      "filePath": "public/style.css",
+      "summary": "Lokal panelin koyu tema CSS'i: pages/style.css ile aynı :root değişken paletini ve tasarım dilini paylaşır; runner iş durumu, canlı çıktı penceresi ve proje listesi gibi panele özgü stilleri ekler.",
+      "tags": ["styling", "dark-theme", "css-variables", "frontend"],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {"source": "file:pages/app.js", "target": "config:pages/data/stats.json", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "file:pages/index.html", "target": "file:pages/app.js", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "file:pages/index.html", "target": "file:pages/style.css", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "file:public/index.html", "target": "file:public/app.js", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "file:public/index.html", "target": "file:public/style.css", "type": "depends_on", "direction": "forward", "weight": 0.6},
+    {"source": "function:pages/app.js:boot", "target": "function:pages/app.js:renderCards", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:pages/app.js:boot", "target": "function:pages/app.js:drawDaily", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:pages/app.js:boot", "target": "function:pages/app.js:drawDonut", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:pages/app.js:boot", "target": "function:pages/app.js:drawHeatmap", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:pages/app.js:boot", "target": "function:pages/app.js:fillCommands", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:public/app.js:boot", "target": "function:public/app.js:loadHealth", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:public/app.js:boot", "target": "function:public/app.js:loadStats", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:public/app.js:boot", "target": "function:public/app.js:renderProjects", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:public/app.js:loadStats", "target": "function:public/app.js:renderCards", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:public/app.js:loadStats", "target": "function:public/app.js:drawDaily", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:public/app.js:loadStats", "target": "function:public/app.js:drawDonut", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:public/app.js:loadStats", "target": "function:public/app.js:drawHeatmap", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:public/app.js:loadStats", "target": "function:public/app.js:renderTables", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:public/app.js:runPrompt", "target": "function:public/app.js:pollJob", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:public/app.js:pollJob", "target": "function:public/app.js:loadStats", "type": "calls", "direction": "forward", "weight": 0.8}
+  ]
+}

@@ -1,0 +1,18 @@
+[
+ {
+  "source": "file:publish-stats.js",
+  "target": "file:stats.js",
+  "type": "imports",
+  "direction": "forward",
+  "weight": 0.7,
+  "recoveredFromImportMap": true
+ },
+ {
+  "source": "file:server.js",
+  "target": "file:stats.js",
+  "type": "imports",
+  "direction": "forward",
+  "weight": 0.7,
+  "recoveredFromImportMap": true
+ }
+]

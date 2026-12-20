@@ -1,0 +1,34 @@
+{
+  "nodes": [
+    {
+      "id": "pipeline:.github/workflows/pages.yml",
+      "summary": "main dalına pages/ dizininde değişiklik içeren bir push yapıldığında veya manuel tetiklendiğinde (workflow_dispatch) pages/ klasörünü GitHub Pages'e yayınlayan CI/CD iş akışı. Resmî GitHub Pages aksiyonlarını (checkout, configure-pages, upload-pages-artifact, deploy-pages) kullanan tek işli bir dağıtım hattıdır.",
+      "tags": ["ci-cd", "deployment", "github-pages", "otomasyon", "dağıtım-hattı"],
+      "complexity": "simple",
+      "languageNotes": "concurrency grubu (pages) sayesinde yeni bir dağıtım tetiklendiğinde devam eden eski çalıştırma iptal edilir (cancel-in-progress). permissions bloğu, deploy-pages aksiyonunun ihtiyaç duyduğu pages:write ve id-token:write yetkilerini verir; deployment adımı sayfa URL'sini environment adresi olarak dışa aktarır."
+    }
+  ],
+  "edges": [
+    {
+      "source": "pipeline:.github/workflows/pages.yml",
+      "target": "file:pages/index.html",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "pipeline:.github/workflows/pages.yml",
+      "target": "file:pages/app.js",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "pipeline:.github/workflows/pages.yml",
+      "target": "file:pages/style.css",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    }
+  ]
+}

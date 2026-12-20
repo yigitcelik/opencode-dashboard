@@ -1,0 +1,52 @@
+{
+  "scriptCompleted": true,
+  "runId": "04df0da0-ceaa-415a-b3a8-f67b524a2317",
+  "analysis": {
+    "version": 1,
+    "runId": "04df0da0-ceaa-415a-b3a8-f67b524a2317",
+    "status": "complete",
+    "expectedFiles": [
+      ".github/workflows/pages.yml",
+      "README.md",
+      "install-autostart.sh",
+      "package.json",
+      "pages/app.js",
+      "pages/data/stats.json",
+      "pages/index.html",
+      "pages/style.css",
+      "public/app.js",
+      "public/index.html",
+      "public/style.css",
+      "publish-stats.js",
+      "server.js",
+      "stats.js",
+      "uninstall-autostart.sh"
+    ],
+    "completedFiles": [
+      ".github/workflows/pages.yml",
+      "README.md",
+      "install-autostart.sh",
+      "package.json",
+      "pages/app.js",
+      "pages/data/stats.json",
+      "pages/index.html",
+      "pages/style.css",
+      "public/app.js",
+      "public/index.html",
+      "public/style.css",
+      "publish-stats.js",
+      "server.js",
+      "stats.js",
+      "uninstall-autostart.sh"
+    ],
+    "failures": []
+  },
+  "issues": [],
+  "warnings": [],
+  "stats": {
+    "totalNodes": 53,
+    "totalEdges": 103,
+    "totalLayers": 5,
+    "tourSteps": 10
+  }
+}

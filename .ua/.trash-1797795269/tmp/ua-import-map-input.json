@@ -1,0 +1,20 @@
+{
+  "projectRoot": "/Users/yigitcelik/Desktop/github/opencode-dashboard",
+  "files": [
+    { "path": ".github/workflows/pages.yml", "language": "yaml", "fileCategory": "infra" },
+    { "path": "README.md", "language": "markdown", "fileCategory": "docs" },
+    { "path": "install-autostart.sh", "language": "shell", "fileCategory": "script" },
+    { "path": "package.json", "language": "json", "fileCategory": "config" },
+    { "path": "pages/app.js", "language": "javascript", "fileCategory": "code" },
+    { "path": "pages/data/stats.json", "language": "json", "fileCategory": "config" },
+    { "path": "pages/index.html", "language": "html", "fileCategory": "markup" },
+    { "path": "pages/style.css", "language": "css", "fileCategory": "markup" },
+    { "path": "public/app.js", "language": "javascript", "fileCategory": "code" },
+    { "path": "public/index.html", "language": "html", "fileCategory": "markup" },
+    { "path": "public/style.css", "language": "css", "fileCategory": "markup" },
+    { "path": "publish-stats.js", "language": "javascript", "fileCategory": "code" },
+    { "path": "server.js", "language": "javascript", "fileCategory": "code" },
+    { "path": "stats.js", "language": "javascript", "fileCategory": "code" },
+    { "path": "uninstall-autostart.sh", "language": "shell", "fileCategory": "script" }
+  ]
+}

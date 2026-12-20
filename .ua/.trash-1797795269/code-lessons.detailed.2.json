@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-20T12:00:00Z",
+  "files": {
+    "pages/data/stats.json": {
+      "overview": "GitHub Pages yüzeyinin tek veri kaynağı: publish-stats.js (veya server.js içindeki periyodik yayın) tarafında üretilen, gizlilik temizliğinden geçmiş (scrub edilmiş) istatistik anlık görüntüsü. totals, daily, models, projects, heatmap ve updatedAt anahtarlarını tek satırlık sıkıştırılmış JSON olarak taşır. Turun 7. adımındaki 'iki dünya arasındaki tek veri sözleşmesi' budur: yerel veritabanı asla yayınlanmaz, pages/app.js yalnızca bu dosyayı okur.",
+      "sections": [
+        {
+          "title": "Yayınlanmış istatistik anlık görüntüsü",
+          "lineRange": [1, 1],
+          "explanation": "Dosya bilinçli olarak tek satırlık sıkıştırılmış JSON'dur — makine üretimi (writePublicStats çıktısı) olduğu için okunabilirlik değil, commit boyutu önceliklidir. Altı anahtar Pages arayüzünün tamamını besler: `totals` kartları, `daily` (30 günlük gün kırılımı) günlük grafiği, `models` donut'ı, `projects` tablosunu, `heatmap` 7×24'lük gün-saat ızgarasını (her hücrede token `t`, mesaj `m`, maliyet `c`) ve `updatedAt` milisaniye damgasını (başındaki `1797...` değerleri 2026'ya karşılık gelir) 'guncelleme' çipi için. `projects` içinde `\"name\": \"\"` gibi boş adlar ve ham SQL'den gelen ham projelerin scrub edilmiş hâli görülebilir; hassas alanlar (oturum içerikleri, tam yollar) buraya hiç yazılmaz. pages/app.js bu dosyayı `?ts=` sorgu parametresiyle cache-bust yaparak çeker — Yani Mac'te `node publish-stats.js --push` çalıştıkça, bu tek satır değişir ve CI yeniden dağıtım yapar.",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "pages/index.html": {
+      "overview": "GitHub Pages'te yayınlanan salt-okunur panelin iskeleti: public/index.html'in tasarım dilini paylaşan ama sunucusuz çalışan sürümü. Sol tarafta kartlar ve grafikler için boş kaplar, sağ tarafta ise aksiyon panelleri (komut gönder, model değiştir, hızlı komutlar) barındırır. Turun 8. adımındaki 'aksiyonların yönü' farkı burada somutlaşır: butonlar POST atmak yerine önceden doldurulmuş GitHub issue URL'i açar ve 9. adımdaki CI hattıyla, 6. adımdaki watcher'ın giriş kapısı olur.",
+      "sections": [
+        {
+          "title": "Head ve meta bilgileri",
+          "lineRange": [1, 10],
+          "explanation": "`lang=\"tr\"` ve Türkçe başlık/açıklama, sayfanın hedef kitlesinin sahibi (tek kullanıcı) olduğunu gösterir. Dikkat çekici detay: harici favicon dosyası yerine `data:` URI içinde satır içi SVG (⚡ emojisi) kullanılmış — statik Pages yayınında bağımlılığı sıfıra indirme yaklaşımının parçası. Tek stil dosyası `style.css`, tek script `app.js`'tir; framework veya build adımı yoktur.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Header: marka ve durum çipi",
+          "lineRange": [12, 18],
+          "explanation": "Yapışkan header üç dinamik öğe taşır: `#updated-chip` app.js tarafından stats.json'un `updatedAt` değeriyle doldurulur (verinin ne kadar taze olduğunu gösterir), `#issues-link` ise `label:opencode` filtreli issue listesine gider — kullanıcının gönderdiği komutların akıbetini izlediği yer. Buradaki `href`'lerin boot sırasında JS ile kurulması, repo adını tek noktada (app.js'teki `REPO` sabitinde) tutma tercihinin sonucudur."
+        },
+        {
+          "title": "Sol sütun: veri kapları",
+          "lineRange": [20, 42],
+          "explanation": "HTML yalnızca iskeleti kurar; `#cards`, `#chart-daily`, `#donut`, `#heatmap` ve `#table-projects` gibi boş `div`'lerin içini app.js fetch ettiği stats.json ile doldurur. Bu 'boş kap + JS doldurur' kalıbı public/index.html ile birebir aynıdır — iki yüzey arasındaki tek gerçek fark verinin nereden geldiğidir (API uç noktası mı, statik dosya mı). Başlıklardaki 'son 30 gün' / 'son 90 gün' notları stats.js'in üretim tarafındaki pencere limitlerini yansıtır.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Sağ sütun: issue tabanlı aksiyon panelleri",
+          "lineRange": [44, 74],
+          "explanation": "'Nasıl çalışır?' paneli, bu yüzeyin temel tasarım kısıtını kullanıcıya açıkça yazar: butonlar Mac'inize ulaşamaz, onun yerine watcher'ın yakalayacağı önceden doldurulmuş bir issue açılır. 'Komut gönder' formundaki `datalist` (proje adları) ve `select` (model listesi) options'ları app.js stats.json'dan doldurur — yani form alanları bile veri sözleşmesinden türetilir. Tüm butonlar (`#btn-send`, `#btn-model`, `#quick-grid`) yalnızca yeni sekmede GitHub URL'i açar; sayfada hiçbir ağ yazma isteği (POST/PUT) yoktur.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Footer, toast katmanı ve script yüklemesi",
+          "lineRange": [77, 81],
+          "explanation": "Footer, verinin `data/stats.json`'dan geldiğini belgeleyip repo bağlantısını taşır (href'i JS doldurur). Boş `#toasts` div'i, app.js'teki `toast()` fonksiyonunun geçici bildirimleri eklediği sabit konumlu katmandır. `app.js` `</body>` hemen içinde, `defer`/`module` olmadan yüklenir — script zaten en sonda olduğu ve DOM'u yukarıdan aşağıya parse ettiği için bu sade statik sayfada güvenlidir.",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "pages/app.js": {
+      "overview": "Pages yüzeyinin tek istemci betiği: statik data/stats.json'u fetch edip kartları, SVG grafikleri ve tabloları çizer; aksiyon butonlarını ise GitHub issue URL'i üretmeye çevirir. public/app.js'in (tur adımı 5) sunucusuz ikizidir — çizim fonksiyonları aynı kalıbı izler ama `/api/*` çağrıları tamamen kaldırılmış, yerine issue builder koyulmuştur. Turun 8. adımının 'istatistikleri çiz, aksiyonu issue'a yönlendir' bölünmesini birebir kod düzeyinde gösterir.",
+      "sections": [
+        {
+          "title": "Sabitler ve yardımcı fonksiyonlar",
+          "lineRange": [1, 27],
+          "explanation": "`REPO` ve `ISSUE_BASE` sabitleri, index.html'deki boş `href`'lerin doldurulacağı ve tüm issue açma işlemlerinin temeli olan tek doğruluk noktasıdır. `esc()` yardımcı fonksiyonu, stats.json içeriğini (proje adları, model adları) `innerHTML` ile şablonlarken XSS'i önlemek için HTML karakterlerini kaçırır — veri kaynağı kendi Mac'iniz olsa bile savunmacı kalınan bir nokta. `fmt`/`fmtCost` sayıları K/M/B kısaltmalarına çevirir; `toast()` 5 saniyede kendini silen bildirim üretir. Bu beşli, hem bu dosyada hem public/app.js'te tekrar eden ortak kalıptır.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Issue builder ve hızlı komut tanımları",
+          "lineRange": [29, 43],
+          "explanation": "openIssue(), dosyanın en kritik fonksiyonudur: komutu `JSON.stringify` ile 'opencode' kod bloğuna gömer, `labels=opencode` ve başlığı URL query olarak ekleyip `window.open` ile GitHub'ın 'yeni issue' formunu açar. Bu bloğun formatı, server.js'teki watcher'ın `processIssue` içinde ayıkladığı sözleşmenin ta kendisidir — iki dosya arasındaki protokol buradan doğar. `QUICK` dizisi ise sık kullanılan dört komutu (repo özeti, kod incelemesi, commit & push, AGENTS.md) `action` anahtarıyla etiketler; watcher tarafında anahtar-sözümlemesi yapılabilmesi için `cmdObj` içinde makine-okunur `key` taşınır.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Kartların çizimi",
+          "lineRange": [45, 60],
+          "explanation": "renderCards(), totals nesnesinden altı özet kart (toplam token, girdi, çıktı, reasoning, cache, maliyet) üretir; toplam token'ı `input + output + reasoning` olarak istemcide yeniden hesaplar. Kartlar dizi demetleriyle (tuple) tanımlanıp tek `map` ile şablonlanır — yerel paneldeki karşılığıyla birebir aynı yapı, böylece tasarım dili iki yüzey arasında sapmaz.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Günlük token grafiği (SVG)",
+          "lineRange": [62, 92],
+          "explanation": "drawDaily(), 30 günlük veriyi el yazımı SVG ile yığılmış (stacked) sütun grafiğe çevirir: her gün için girdi/çıktı/reasoning üç dilimi alttan üste `y -= h` ile üst üste bindirilir. Dikkat çekici iki numara: (1) her sütunun üzerine konan şeffaf `rect`, SVG'nin yerleşik `<title>` tooltip'ine çok satırlı detay gömer — JS event dinleyicisi olmadan ücretsiz hover deneyimi; (2) `i % 5 === 0` ile etiket seyreltmesi yapılır ki 30 gün etiketi üst üste binmesin. `Math.max(1, ...)` sıfır veri durumunda scale'in çökmesini engeller.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Model dağılımı donut grafiği",
+          "lineRange": [94, 117],
+          "explanation": "drawDonut(), modelleri token toplamına göre sıralayıp ilk 7'sini dilim olarak çizer, kalanı 'diger (N)' adı altında tek dilimde toplar — palet 8 renkle sınırlı olduğu için kuyruk dilimi renk taşmasını önler. SVG `path` ark komutlarıyla (`A`) dilim geometrisi elle hesaplanır: açı birikimi `-Math.PI/2`'den (saat 12 yönü) başlar, `large-arc-flag` 180° eşiğine göre ayarlanır. Ortadaki `text` öğeleri toplam token'ı gösteren klasik donut ortası boşluğudur; veri tamamen boşsa erken dönüşle 'veri yok' mesajı basılır.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Aktivite ısı haritası ve proje tablosu",
+          "lineRange": [119, 145],
+          "explanation": "drawHeatmap(), stats.json'daki 7×24'lük ızgarayı CSS grid hücrelerine döker; hücre opaklığı `sqrt(t/max)` ile ölçeklenir — karekök, küçük değerlerin gözle görülür kalmasını sağlayan standart ısı haritası numarasıdır. Alt satırdaki saat etiketleri `h % 6 === 0` ile seyreltilir. renderTables() ise projeleri ilk 15 satırla sınırlar ve `.ell` sınıfıyla uzun adları kırpıştırır; her iki fonksiyon da user-verisi geçen her yere `esc()` uygular.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Form alanlarını veriden doldurma",
+          "lineRange": [147, 159],
+          "explanation": "fillCommands(), çizim ile aksiyon arasındaki köprüdür: stats.json'daki model ve proje listelerini alıp hem 'Komut gönder' formunun `select`/`datalist` alanlarına hem de 'Model değiştir' seçicisine yansıtır — böylece kullanıcı serbest metin yerine gerçek değerleri seçer, watcher'a giden komutun bozulma riski azalır. Hızlı komut butonlarına `data-q` indeksiyle dinleyici bağlanır ve proje seçilmediyse toast ile uyarı verilir (issue açma sözleşmesi `project` alanını bekler).",
+          "tourOrder": 8
+        },
+        {
+          "title": "Boot döngüsü ve buton olayları",
+          "lineRange": [161, 196],
+          "explanation": "boot(), `data/stats.json?ts=Date.now()` fetch'iyle başlar — sorgu parametresi CDN/tarayıcı cache'ini atlatmak (cache-busting) içindir ve publish + CI + sayfayı kapsayan tazeleme zincirinin istemci ucudur. Fetch başarısız olursa tüm `main` içeriği 'Veri yok' paneliyle değiştirilip çıkılır; bu, ilk deploy'da stats.json henüz hiç push edilmemişken görülen durumdur. Başarı yolunda altı render çağrısı sırayla ekranı doldurur. Son iki dinleyici (`#btn-send`, `#btn-model`) formu doğrulayıp `openIssue`'a `{ action: \"run\" | \"model\", ... }` nesnesi geçirir — dosyanın tek yazma yolu, hiç HTTP isteği atmadan, GitHub issue açmaktır.",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "pages/style.css": {
+      "overview": "Pages yüzeyinin tek stil dosyası: public/style.css ile aynı tasarım dilini (koyu tema, :root değişkenleri, panel/kart/grafik stilleri) taşır ama Pages'in ihtiyaçlarına göre budanmıştır. Turun 8. adımındaki 'aynı tasarım dilini paylaşır' ifadesinin görsel kanıtıdır. Dosya ayrıca iki yüzeyin kopyala-uyarla geçmişini taşır: hâlâ yalnızca lokal panelde kullanılan (runner çıktısı, proje listesi gibi) ölü kurallar barındırır.",
+      "sections": [
+        {
+          "title": ":root tema değişkenleri ve temel sıfırlama",
+          "lineRange": [1, 23],
+          "explanation": "Koyu temanın tüm renkleri tek `:root` bloğunda CSS değişkeni olarak tanımlanır (`--bg`, `--panel`, `--accent`...); tema değişikliği veya iki yüzey arasında renk tutarlılığı böyle ucuz olur. `* { box-sizing: border-box }` ve `font: 14px/1.5 -apple-system...` kısayol satırları, tüm sayfanın öngörülebilir kutu modeli ve sistem fontuyla çizilmesini sağlar. Paletin grafiğin SVG `fill` değerleriyle (ör. `#6366f1`) birebir aynı olması, CSS ve JS'in aynı rengi referans almadığı (renklerin iki yerde elle yazıldığı) anlamına gelir — küçük ama fark edilmesi gereken bir tekrar.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Header, chip ve ana grid yerleşimi",
+          "lineRange": [25, 58],
+          "explanation": "Header `position: sticky` + `backdrop-filter: blur(8px)` ile kaydırma sırasında üstte kalıp altındaki içeriği bulanıklaştırır. `main` iki sütunlu CSS grid'dir: `minmax(0, 1fr) 370px` — `minmax`'taki sıfır kritik detaydır, olmasa uzun içerik (tablo) 1fr sütununu şişirip taşma yapar. 1100px altında tek sütuna düşer. Satır 57-58'deki `.stats-col`/`.controls-col` kuralları aslında bu sayfanın kullandığı `.left`/`.right` sınıflarının (satır 207-208) eski adlarıdır ve artık kullanılmaz — public/style.css'ten kopyalama artığı.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Paneller, kartlar ve grafik kapları",
+          "lineRange": [60, 114],
+          "explanation": "`.panel` ve `.card`, projenin görsel temel taşlarıdır: hepsi `--panel` zemin + `--border` çerçeve + 12px radius. Kartlarda `font-variant-numeric: tabular-nums` sayıların eşit genişlikte gliflerle dizilip güncellemelerde zıplamasını engeller. `.cards` ızgarası `repeat(auto-fit, minmax(140px, 1fr))` ile medya sorgusu yazmadan akışkan sütun sayısı üretir. `#heatmap` kuralındaki `34px repeat(24, 1fr)` grid tanımı, drawHeatmap()'in ürettiği 7 satır × (1 gün etiketi + 24 hücre) yapısıyla birebir eşleşir — CSS ve JS burada sözleşme gibi çalışır.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Buton ve form kontrol stilleri",
+          "lineRange": [116, 158],
+          "explanation": "`.btn` sınıfı varyantlarla (`.primary`, `.danger`, `.ghost`, `.wide`, `.small`) tek tabanlı bileşen ailesi kurar; Pages'te `.primary` yalnızca 'Issue olarak gönder' butonunda kullanılır. `select`/`textarea`/`input` stilleri koyu temayı form öğelerine de yayar (`background: var(--panel-2)`, focus'ta `--accent` çerçeve) — tarayıcı varsayılanı beyaz kutuların temayı bozmasını önlemenin standardı yolu. `.lbl` etiketleri küçük büyük harfli (uppercase) başlık tipografisiyle form alanlarını görsel olarak gruplar.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Panel artıkları, toast ve sütun düzenleri",
+          "lineRange": [160, 208],
+          "explanation": "Bloğun ilk yarısı (`.runner-actions`, `.job-status`, `.output`, `.project-list`, `.proj`) yalnızca lokal panelde anlam taşıyan kurallardır — Pages'te iş çıktısı akışı olmadığı için bu sayfa için ölü kuraldır; public/style.css ile ortak dosyadan türetildiğinin izi. `.toast` sabit konumlu (`position: fixed`) bildirim yığını `border-left` vurgu rengiyle hata/başarı ayrımı yapar ve 0.2s'lik giriş animasyonuyla belirir. Son satırlar (`input`, `.quick-grid`, `.left`, `.right`) sonradan eklenen Pages-özel kurallardır; `.left`/`.right`, boot'un `main` içeriğini tamamen değiştirdiği 'Veri yok' durumunda bile grid'in çökmemesi için `min-height: 70vh` ile desteklenir.",
+          "tourOrder": 8
+        }
+      ]
+    },
+    ".github/workflows/pages.yml": {
+      "overview": "GitHub Actions dağıtım hattı: pages/ klasöründe değişiklik içeren her main push'unda (veya manuel tetiklemede) resmi GitHub Pages aksiyonlarıyla statik siteyi yayınlar. Turun 9. adımındaki 'otomatik güncelleme zincirinin son halkası' budur: Mac'teki server.js/publish-stats.js stats.json'u push eder, bu pipeline paths filtresiyle tetiklenip sayfayı canlıya alır. Build adımı yoktur — kaynak zaten statik olduğu için tek iş artifact yükleyip deploy etmektir.",
+      "sections": [
+        {
+          "title": "İş akışı adı ve tetikleyiciler",
+          "lineRange": [1, 8],
+          "explanation": "`on.push.paths: [\"pages/**\"]` filtresi akışın kalbidir: server.js veya stats.js'e yapılan push'lar bu pipeline'ı tetiklemez, yalnızca pages/ altında (pratikte genelde publish-stats.js'in push ettiği stats.json) değişiklik yayına neden olur. `workflow_dispatch` ise repo ayarlarında Pages bir an bozulduğunda elle 'tekrar yayınla' kapısıdır — CI'da debug edilebilirliğin ucuz yolu.",
+          "tourOrder": 9
+        },
+        {
+          "title": "İzinler ve eşzamanlılık kontrolü",
+          "lineRange": [10, 17],
+          "explanation": "Üç `permissions` anahtarı en az yetki ilkesini uygular: `contents: read` (checkout için), `pages: write` (yayın için), `id-token: write` (deploy-pages'in OIDC kimliğiyle environment onayını doğrulaması için). `concurrency` bloğu `group: pages` ile aynı anda tek dağıtım çalıştırır ve `cancel-in-progress: true` sayesinde art arda gelen push'larda eskisi iptal edilir — saatlik publish + elle push senaryolarında gereksiz çift deploy'u önler.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Deploy işi: resmi aksiyonlara delegasyon",
+          "lineRange": [19, 32],
+          "explanation": "Tek `deploy` işi, hiçbir kendi adımı olmayan dört resmi aksiyondan oluşur: checkout → configure-pages → upload-pages-artifact (`path: pages`) → deploy-pages. Derleme/bundling adımı yoktur çünkü pages/ zaten yayınlanabilir statiktir. `environment.url`, son adımın (`id: deployment`) çıktısı `page_url`'e bağlanır; bu bağlantı GitHub UI'ında deployment'ı canlı siteye bağlar ve ortam koruma kurallarının (varsa) devreye girdiği yerdir. Sıra kritik bir gotcha barındırır: deploy-pages, önceki adımların artifact adlarını varsayar, bu yüzden aksiyon sırası değiştirilemez.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "install-autostart.sh": {
+      "overview": "macOS launchd üzerinden projeyi kalıcı servise dönüştüren kurulum betiği: server.js'i (panel + issue watcher) oturum açılışında otomatik başlatan ve publish-stats.js --push'i saatte bir çalıştıran iki LaunchAgent plist dosyası üretip yükler. Turun 10. adımındaki 'watcher'ı ayakta tutan güç' budur; README'deki iki katmanlı otomatik güncelleme (sunucu içi yayın + saatlik yedek yayın) bu betikle garanti altına alınır.",
+      "sections": [
+        {
+          "title": "Ortam keşfi ve log klasörü",
+          "lineRange": [1, 10],
+          "explanation": "`set -e` herhangi bir adımın yarım kalmasını engeller. `DIR=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\"` kalıbı betiğin çağrıldığı dizinden bağımsız mutlak proje yolunu çözer — plist'lere yazılacak `server.js` yolunun doğru olması buna bağlıdır. `command -v node`/`gh` ile yollar çözüldükten sonra `id -u` ile kullanıcı UID'si alınır, çünkü launchd kullanıcı servisleri `gui/<uid>` domain'inde yönetilir. Loglar `~/Library/Logs/opencode-dashboard` altına yazılır — macOS'un beklenen konumu olduğu için Console.app ile de izlenebilir.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Sunucu servisi plist'i (panel + watcher)",
+          "lineRange": [12, 28],
+          "explanation": "Bu LaunchAgent, `node server.js`'i `RunAtLoad` (oturum açılışında) ve `KeepAlive` (çökerse yeniden başlat) ile sürekli ayakta tutar — watchTick döngüsünün hiç kesilmemesinin garantisi. En kritik satır `EnvironmentVariables/PATH` evidir: launchd servisleri shell profile'ınızı okumadığı için node, gh ve opencode'un yolları elle `$HOME/.local/bin` gibi standart konumlarla birleştirilip gömülür; bu yapılmazsa watcher'ın `gh` ve `opencode` çağrıları 'command not found' ile sessizce patlar. Heredoc'un `<< EOF` (tırnaksız) kullanılması `$NODE`, `$DIR` gibi değişkenlerin yazım anında genişletilmesi içindir.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Saatlik yayın servisi plist'i",
+          "lineRange": [30, 46],
+          "explanation": "İkinci servis `node publish-stats.js --push` çalıştırır ve `KeepAlive` yerine `StartInterval: 3600` kullanır — yani kalıcı süreç değil, saatte bir tetiklenen kısa görev (cron benzeri). Bu, turun README'de anlattığı ikinci katmandır: server.js çalışmıyorsa bile Pages günde 24 kez tazelenir; çalışıyorsa çift yayın yalnızca gereksiz ama zararsız tekrarlı bir push denemesi üretir. Aynı PATH gömme tekniği burada da tekrarlanır çünkü `--push`, git ve gh'a ihtiyaç duyar.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Idempotent yükleme ve özet çıktı",
+          "lineRange": [48, 56],
+          "explanation": "Betik bootstrap'tan önce aynı etiketli servisleri `bootout ... || true` ile kaldırmaya çalışır: `|| true`, henüz yüklü olmayan serviste hatanın `set -e`'yi tetiklemesini engeller ve betiği tekrar tekrar çalıştırılabilir (idempotent) kılar — plist değiştiğinde yeniden kurmanın da yolu budur. `launchctl bootstrap gui/$UID_N` yeni nesil API'dir (eski `load -w` yerine). Sondaki echo'lar kurulumun ne yaptığını ve log konumunu özetler.",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "uninstall-autostart.sh": {
+      "overview": "install-autostart.sh'in karşıtı: iki launchd servisini durdurup plist dosyalarını silen temizlik betiği. Turun 10. adımındaki 'bootout ile durdurup plist'leri siler' adımının ta kendisi; 'geçici iptal' senaryosu için install betiğinin başındaki yorumda kullanıcıya önerilir.",
+      "sections": [
+        {
+          "title": "Servisleri bootout ile durdurma",
+          "lineRange": [1, 5],
+          "explanation": "`id -u` ile kullanıcı UID'si çözüldükten sonra her iki servis `launchctl bootout gui/$UID_N/<etiket>` ile kaldırılır; `2>/dev/null || true` kalıbı servis zaten yüklü değilse betiğin hata vermeden devam etmesini sağlar (kurulmamış sisteme uninstall çalıştırmak zararsızdır). Önemli sıra detayı: önce bootout — silinen plist üzerinden launchd'in hâlâ çalışan KeepAlive sürecini (server.js) durdurması beklenir.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Plist dosyalarını silme",
+          "lineRange": [6, 8],
+          "explanation": "`rm -f` ile iki plist `~/Library/LaunchAgents` altından silinir; `-f` bayrağı eksik dosyada hata verdirmeyeceği için betik her durumda 'Kaldirildi.' ile biter. Loglar (`~/Library/Logs/opencode-dashboard`) bilinçli olarak silinmez — kurulumun geri alınması veri üretim geçmişini yok etmez; isterseniz elle silersiniz.",
+          "tourOrder": 10
+        }
+      ]
+    }
+  }
+}
