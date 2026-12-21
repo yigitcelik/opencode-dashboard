@@ -15,6 +15,16 @@ const PROJECTS_ROOT = process.env.PROJECTS_ROOT || path.join(os.homedir(), "Desk
 const PUBLIC_DIR = path.join(__dirname, "public");
 const DAY = 86400000;
 
+// --- MCP (Model Control Panel) Integration ---
+// Use python3 from PATH; dashboard assumes prompt_optimization_mcp/app.py is sibling to this repo
+const MCP_APP_REL_PATH = "prompt_optimization_mcp/app.py";
+const MCP_PORT = 5000;
+const MCP_URL = `http://127.0.0.1:${MCP_PORT}`;
+let mcpProcess = null;
+let mcpReady = false;
+const MCP_START_TIMEOUT = 15000; // 15 saniye
+const MCP_RESTART_DELAY = 3000; // 3 sanika
+
 /* ---------- helpers ---------- */
 
 function run(cmd, args, cwd, timeoutMs = 90000) {
@@ -406,6 +416,123 @@ function opencodeVersion() {
   });
 }
 
+/* ---------- MCP Integration ---------- */
+
+function isMcpRunning() {
+  return new Promise((resolve) => {
+    const req = http.get(MCP_URL + "/", { timeout: 3000 }, (res) => {
+      res.resume();
+      resolve(res.statusCode === 200);
+    });
+    req.on("error", () => resolve(false));
+    req.on("timeout", () => { req.destroy(); resolve(false); });
+  });
+}
+
+async function startMcpServer() {
+  // Already running?
+  if (mcpReady) return true;
+  if (mcpProcess) {
+    // Process may have died; kill and restart
+    mcpProcess.kill();
+    mcpProcess = null;
+    mcpReady = false;
+  }
+  try {
+    mcpProcess = spawn("python3", [path.join(__dirname, MCP_APP_REL_PATH)], {
+      cwd: __dirname,
+      env: { ...process.env, PYTHONUNBUFFERED: "1" },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let stdout = "", stderr = "";
+    mcpProcess.stdout.on("data", (d) => (stdout += d));
+    mcpProcess.stderr.on("data", (d) => (stderr += d));
+
+    // Wait for MCP to respond or timeout
+    await new Promise((resolve, reject) => {
+      const deadline = Date.now() + MCP_START_TIMEOUT;
+      const check = () => {
+        if (Date.now() > deadline) return reject(new Error("MCP startup timeout"));
+        if (mcpReady) return resolve();
+        // Simple check: if process killed
+        if (!mcpProcess || mcpProcess.killed) return reject(new Error("MCP process died"));
+        setTimeout(check, 500);
+      };
+      check();
+    });
+
+    // Verify it responds
+    const running = await isMcpRunning();
+    if (running) {
+      mcpReady = true;
+      console.log(`[MCP] Server started on ${MCP_URL}`);
+      return true;
+    } else {
+      throw new Error("MCP started but not responding");
+    }
+  } catch (e) {
+    console.error(`[MCP] Failed to start: ${e.message}`);
+    mcpProcess = null;
+    mcpReady = false;
+    return false;
+  }
+}
+
+async function stopMcpServer() {
+  if (mcpProcess) {
+    mcpProcess.kill();
+    mcpProcess = null;
+  }
+  mcpReady = false;
+  console.log("[MCP] Server stopped");
+}
+
+async function initMcp() {
+  // Avoid starting if already running
+  if (mcpReady) return;
+  console.log("[MCP] Initializing embedded Python MCP server...");
+  const ok = await startMcpServer();
+  if (ok) {
+    // Periodically check if MCP is still alive; if not, try restart
+    const interval = setInterval(async () => {
+      if (!(await isMcpRunning())) {
+        console.warn("[MCP] MCP process died, attempting restart...");
+        await startMcpServer();
+      }
+    }, 30000);
+    // Clear interval after 10 mins of uptime to avoid memory leaks
+    setTimeout(() => clearInterval(interval), 600000);
+  } else {
+    console.warn("[MCP] Could not start embedded server; continuing without it");
+  }
+}
+
+async function callMcpOptimize(prompt, lang = "auto") {
+  if (!mcpReady) {
+    const ok = await startMcpServer();
+    if (!ok) return { error: "MCP could not start" };
+  }
+  return new Promise((resolve, reject) => {
+    const url = new URL(`${MCP_URL}/optimize`);
+    url.searchParams.set("prompt", prompt);
+    url.searchParams.set("lang", lang);
+    const req = http.get(url, { timeout: 15000 }, (res) => {
+      let body = "";
+      res.on("data", (chunk) => (body += chunk));
+      res.on("end", () => {
+        try {
+          const parsed = JSON.parse(body);
+          resolve(parsed);
+        } catch {
+          resolve({ error: "invalid json from mcp", raw: body });
+        }
+      });
+    });
+    req.on("error", (e) => reject(e));
+    req.on("timeout", () => { req.destroy(); reject(new Error("MCP request timeout")) });
+  });
+}
+
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -492,6 +619,8 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, HOST, () => {
   console.log(`opencode-dashboard http://${HOST}:${PORT}`);
+  // Initialize MCP server in background
+  initMcp();
   if (WATCH) {
     watchTick();
     setInterval(() => watchTick(), WATCH_MS);

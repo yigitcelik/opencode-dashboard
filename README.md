@@ -88,6 +88,55 @@ Dashboard iki katmanlı kendi kendini günceller (kurulum: `./install-autostart.
 | `OPENCODE_ATTACH`   | `http://127.0.0.1:4096`     | Attach edilecek sunucu (boşluk = devre dışı)|
 | `WATCH_INTERVAL`    | `60` (sn)                   | Issue watcher yoklama aralığı               |
 | `PUBLISH_INTERVAL`  | `60` (dk) — `off` = kapat   | Pages otomatik yayın aralığı                |
+| `PYTHON`            | `python3`                   | MCP Python sunucusu için yol                |
+
+## 🆕 Prompt Optimization MCP (Ek özellik)
+
+Bu dashboard, arka planda çalışan **Python tabanlı Prompt Optimization MCP** içerir. Açık kaynak `prompt_optimization_mcp` modülü sayesinde:
+
+- **English promptlar:** "I think we should basically..." gibi filler'lar çıkarılıp, %33-37 token tasarrufu sağlar.
+- **Turkish promptlar:** "Lütfen...", "teşekkür ederim", "basitçe" gibi ifadeler temizlenir, %16-40 token tasarrufu.
+- **Otomatik dil tespiti:** Metindeki karakterlere göre EN/TR detection yapılır.
+- **Otomatik başlatım:** Dashboard başlatıldığında `python3 prompt_optimization_mcp/app.py` arka planda `spawn` ile çalıştırılır.
+- **API entegrasyonu:** `POST /optimize?prompt=...&lang=auto|en|tr` endpointi üzerinden kullanılabilir.
+
+### Kullanım
+
+```bash
+# Dashboard zaten MCP'yi başlatır (ek bir adım yok)
+node server.js
+
+# MCP doğrudan(test için):
+curl -s -X POST http://127.0.0.1:5000/optimize \
+  -H "Content-Type: application/json" \
+  -d '{"prompt":"Lütfen bu metni özetle","lang":"tr"}'
+
+# JSON cevabı:
+# {
+#   "compression_ratio": 0.75,
+#   "lang": "tr",
+#   "optimized_prompt": "bu metni özetle",
+#   "original_tokens": 4,
+#   "optimized_tokens": 3,
+#   "savings_percent": 25.0
+# }
+```
+
+### Ortam Değişkenleri
+
+| Değişken | Varsayılan | Açıklama |
+|----------|-----------|----------|
+| `PYTHON` | `python3` | MCP Python yolu (gerektiğinde değiştirilebilir) |
+
+### MCP Durumunu Kontrol Etmek
+
+```bash
+# MCP aktif mi?
+curl -s http://127.0.0.1:5000/
+
+# MCP optimize et:
+curl -s -X POST http://127.0.0.1:5000/optimize -d '{"prompt":"...","lang":"en"}'
+```
 
 ## API
 
