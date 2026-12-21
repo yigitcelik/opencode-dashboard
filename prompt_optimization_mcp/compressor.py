@@ -153,12 +153,17 @@ def compress_prompt(
         # Turkish path
         compressed = _remove_turkish_fillers(text)
         compressed = _extract_core_turkish(compressed)
+        # Tekrarlanan nezaket/ifade kelimeleri (örn. "lütfen lütfen lütfen")
+        compressed = re.sub(r"(?:\blütfen\s+){2,}", " ", compressed, flags=re.IGNORECASE)
+        compressed = re.sub(r"(?:\bteşekkür(?:ler| ederim)\s+){2,}", " ", compressed, flags=re.IGNORECASE)
         # Additionally, remove any English fillers that may have leaked in
         compressed = _remove_english_fillers(compressed)
     else:
         # English path (default)
         compressed = _remove_english_fillers(text)
         compressed = _extract_core_english(compressed)
+        # Tekrarlanan "please/thanks" gibi filler'lar
+        compressed = re.sub(r"(?:\b(?:please|thanks|thank you)\s+){2,}", " ", compressed, flags=re.IGNORECASE)
         # Optionally also run Turkish removal if mixed text
         # (simple heuristic: if still contains Turkish chars, try tr‑path)
         if any(ch in compressed for ch in turkish_chars):
