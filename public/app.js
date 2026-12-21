@@ -36,14 +36,15 @@ async function api(path, opts) {
 }
 
 const PALETTE = ["#6366f1", "#22d3ee", "#34d399", "#fbbf24", "#f472b6", "#f87171", "#a78bfa", "#64748b"];
-const state = { stats: null, models: [], config: null, projects: [], jobTimer: null, jobId: null };
+const state = { stats: null, mcp: null, models: [], config: null, projects: [], jobTimer: null, jobId: null };
 
 /* ---------- stats render ---------- */
 
-function renderCards(t) {
+function renderCards(t, mcp) {
   const total = (t.input || 0) + (t.output || 0) + (t.reasoning || 0);
   const cards = [
     ["Toplam token", fmt(total), `girdi ${fmt(t.input)} · çıktı ${fmt(t.output)}`, true],
+    ["💾 MCP tasarruf", fmt(mcp?.totalSavedTokens || 0) + " token", `${mcp?.promptsOptimized || 0} prompt · ort. %${mcp?.avgSavingsPercent || 0}`],
     ["Girdi token", fmt(t.input), "prompt + context"],
     ["Çıktı token", fmt(t.output), "model yanıtı"],
     ["Reasoning", fmt(t.reasoning), "düşünce tokenları"],
@@ -53,6 +54,40 @@ function renderCards(t) {
   $("#cards").innerHTML = cards.map(([k, v, s, acc]) =>
     `<div class="card${acc ? " accent" : ""}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${esc(s)}</div></div>`
   ).join("");
+}
+
+function drawMcpSavings(m) {
+  const saved = m?.totalSavedTokens || 0;
+  const prompts = m?.promptsOptimized || 0;
+  $("#mcp-saved").textContent = fmt(saved);
+  $("#mcp-detail").textContent = prompts
+    ? `${fmt(prompts)} prompt sıkıştırıldı · ort. %${m?.avgSavingsPercent || 0} · ${fmt(m?.totalOriginalTokens || 0)} → ${fmt(m?.totalOptimizedTokens || 0)} token`
+    : "henüz optimize edilmiş prompt yok";
+
+  const el = $("#mcp-chart");
+  const days = Object.entries(m?.daily || {}).sort(([a], [b]) => a.localeCompare(b)).slice(-14);
+  if (!days.length) { el.innerHTML = ""; return; }
+  const W = Math.max(el.clientWidth || 700, 320), H = 70, T = 6, B = 18, L = 4, R = 4;
+  const max = Math.max(1, ...days.map(([, d]) => d.saved || 0));
+  const bw = (W - L - R) / days.length;
+  const step = Math.max(1, Math.ceil(days.length / 7));
+  let svg = `<svg viewBox="0 0 ${W} ${H}">`;
+  days.forEach(([date, d], i) => {
+    const h = ((d.saved || 0) / max) * (H - T - B);
+    const x = L + i * bw + bw * 0.2;
+    svg += `<rect x="${x.toFixed(1)}" y="${(H - B - h).toFixed(1)}" width="${(bw * 0.6).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="#34d399"><title>${date}: ${fmt(d.saved)} token tasarruf · ${d.prompts} prompt</title></rect>`;
+    if (i % step === 0) svg += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 4}" fill="#8b93a7" font-size="9" text-anchor="middle">${date.slice(5)}</text>`;
+  });
+  el.innerHTML = svg + "</svg>";
+}
+
+async function loadMcpSavings() {
+  try {
+    const m = await api("/api/mcp/savings");
+    state.mcp = m;
+    renderCards(state.stats?.totals || {}, m);
+    drawMcpSavings(m);
+  } catch { /* sessiz geç */ }
 }
 
 function drawDaily(daily) {
@@ -254,7 +289,9 @@ async function runPrompt() {
     });
     state.jobId = r.jobId;
     if (r.mcpSavings !== undefined && r.mcpSavings !== null) {
-      $("#job-status").textContent = "baslatiliyor… 💾 MCP: " + r.mcpSavings + "% tasarruf";
+      $("#job-status").textContent = "baslatiliyor… 💾 MCP: " + r.mcpSavings + "%" +
+        (r.mcpSavedTokens ? " · " + r.mcpSavedTokens + " token" : "") + " tasarruf";
+      loadMcpSavings();
     }
     $("#btn-kill").hidden = false;
     clearInterval(state.jobTimer);
@@ -284,7 +321,8 @@ async function pollJob() {
   })[j.status] || j.status;
   // MCP tasarruf bilgilerini göster
   if (j.mcpSavings !== undefined && j.mcpSavings !== null) {
-    const savingsLine = '💾 MCP: ' + j.mcpSavings + '% tasarruf';
+    const savingsLine = '💾 MCP: ' + j.mcpSavings + '%' +
+      (j.mcpSavedTokens ? ' · ' + j.mcpSavedTokens + ' token' : '') + ' tasarruf';
     const statusEl = $("#job-status");
     const existingText = statusEl.textContent || "";
     statusEl.textContent = existingText.includes("MCP") ? existingText : existingText + ' ' + savingsLine;
@@ -318,7 +356,9 @@ async function loadStats() {
   try {
     const s = await api("/api/stats");
     state.stats = s;
-    renderCards(s.totals);
+    state.mcp = s.mcpSavings;
+    renderCards(s.totals, state.mcp);
+    drawMcpSavings(state.mcp);
     drawDaily(s.daily);
     drawDonut(s.models);
     drawHeatmap(s.heatmap);

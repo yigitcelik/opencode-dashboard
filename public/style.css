@@ -81,6 +81,11 @@ main {
 .card .s { font-size: 11px; color: var(--dim); margin-top: 2px; }
 .card.accent { border-color: rgba(99, 102, 241, 0.5); }
 
+.mcp-panel { border-color: rgba(52, 211, 153, 0.4); }
+.mcp-hero { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.mcp-hero strong { font-size: 26px; color: #34d399; font-variant-numeric: tabular-nums; }
+.mcp-chart { margin-top: 8px; min-height: 24px; }
+
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
 

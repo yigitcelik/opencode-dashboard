@@ -100,7 +100,8 @@ Bu dashboard, arka planda çalışan **Python tabanlı Prompt Optimization MCP**
 - **Otomatik başlatım:** Dashboard başlatıldığında `python3 prompt_optimization_mcp/app.py` arka planda `spawn` ile çalıştırılır.
 - **Bağımlılık yok:** Flask gerektirmez; sadece Python 3 standart kütüphanesi kullanılır.
 - **API entegrasyonu:** `POST /optimize` endpointi JSON body ile kullanılır: `{"prompt":"...","lang":"auto|en|tr"}`.
-- **Dashboard'da gösterim:** Prompt çalıştırırken "Prompt'u MCP ile sikistir" kutusu açıksa job durumunda `💾 MCP: X% tasarruf` görünür.
+- **Dashboard'da gösterim:** Prompt çalıştırırken "Prompt'u MCP ile sikistir" kutusu açıksa job durumunda `💾 MCP: X% · N token tasarruf` görünür.
+- **Birikimli takip:** Optimize edilen her prompt'un tahmini token farkı `~/.local/share/opencode-dashboard/mcp-savings.json` dosyasına yazılır. Dashboard'da "MCP tasarruf" kartı ve ayrı bir panel ile toplam/ortalama/günlük tasarruf gösterilir. Token sayıları tahminidir (EN ≈ 0.75 kelime/token, TR ≈ 0.65 kelime/token).
 
 ### Kullanım
 
@@ -145,12 +146,13 @@ curl -s -X POST http://127.0.0.1:5050/optimize -H "Content-Type: application/jso
 | Endpoint          | Açıklama                                   |
 | ----------------- | ------------------------------------------ |
 | `GET /api/health`   | Sunucu/opencode durumu, attach modu        |
-| `GET /api/stats`    | Tüm istatistikler                          |
+| `GET /api/stats`    | Tüm istatistikler (`mcpSavings` dahil)     |
+| `GET /api/mcp/savings` | Birikimli MCP token tasarrufu           |
 | `GET /api/export`   | İstatistikleri JSON dosyası olarak indir   |
 | `GET /api/models`   | Kullanılabilir modeller (`opencode models`)|
 | `GET /api/config`   | Geçerli `model` / `small_model`            |
 | `POST /api/model`   | `{model, target}` varsayılanı değiştir     |
-| `POST /api/prompt`  | `{prompt, model?, dir?, auto?, mcp?}` çalıştır |
+| `POST /api/prompt`  | `{prompt, model?, dir?, auto?, mcp?, optimize?}` çalıştır |
 | `GET /api/jobs/:id` | İş durumu ve çıktısı                       |
 | `POST /api/terminal`| `{dir, mode: new\|continue\|session, sessionId?}` |
 

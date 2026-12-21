@@ -279,6 +279,9 @@ function jobPublic(job) {
     output: job.output.slice(-60000), raw: job.raw.slice(-20000), stderr: job.stderr.slice(-8000),
     exit: job.exit, started: job.started, ended: job.ended,
     mcpSavings: job.mcpSavings ?? null,
+    mcpSavedTokens: job.mcpSavedTokens ?? 0,
+    mcpOriginalTokens: job.mcpOriginalTokens ?? 0,
+    mcpOptimizedTokens: job.mcpOptimizedTokens ?? 0,
     mcpOriginalPrompt: job.mcpOriginalPrompt ?? null,
     mcpOptimizedPrompt: job.mcpOptimizedPrompt ?? null,
     mcpUsed: !!job.mcpUsed,
@@ -555,6 +558,70 @@ const MIME = {
   ".ico": "image/x-icon",
 };
 
+/* ---------- MCP savings ledger (persists across restarts) ---------- */
+
+const MCP_SAVINGS_FILE = path.join(os.homedir(), ".local/share/opencode-dashboard/mcp-savings.json");
+
+function emptyMcpSavings() {
+  return {
+    version: 1, totalOriginalTokens: 0, totalOptimizedTokens: 0, totalSavedTokens: 0,
+    promptsOptimized: 0, daily: {}, lastUpdated: 0,
+  };
+}
+
+function loadMcpSavings() {
+  try {
+    const raw = JSON.parse(fs.readFileSync(MCP_SAVINGS_FILE, "utf8"));
+    return {
+      version: 1,
+      totalOriginalTokens: Number(raw.totalOriginalTokens) || 0,
+      totalOptimizedTokens: Number(raw.totalOptimizedTokens) || 0,
+      totalSavedTokens: Number(raw.totalSavedTokens) || 0,
+      promptsOptimized: Number(raw.promptsOptimized) || 0,
+      daily: raw.daily && typeof raw.daily === "object" ? raw.daily : {},
+      lastUpdated: Number(raw.lastUpdated) || 0,
+    };
+  } catch {
+    return emptyMcpSavings();
+  }
+}
+
+function saveMcpSavings(data) {
+  fs.mkdirSync(path.dirname(MCP_SAVINGS_FILE), { recursive: true });
+  const tmp = MCP_SAVINGS_FILE + ".tmp";
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
+  fs.renameSync(tmp, MCP_SAVINGS_FILE);
+}
+
+function recordMcpSavings(originalTokens, optimizedTokens) {
+  const d = loadMcpSavings();
+  const saved = Math.max(0, originalTokens - optimizedTokens);
+  d.totalOriginalTokens += originalTokens;
+  d.totalOptimizedTokens += optimizedTokens;
+  d.totalSavedTokens += saved;
+  d.promptsOptimized += 1;
+  const key = dayKey(Date.now());
+  const day = d.daily[key] || { saved: 0, prompts: 0 };
+  day.saved += saved;
+  day.prompts += 1;
+  d.daily[key] = day;
+  const keys = Object.keys(d.daily).sort();
+  if (keys.length > 90) for (const k of keys.slice(0, keys.length - 90)) delete d.daily[k];
+  d.lastUpdated = Date.now();
+  saveMcpSavings(d);
+  return d;
+}
+
+function mcpSavingsSummary() {
+  const d = loadMcpSavings();
+  return {
+    ...d,
+    avgSavingsPercent: d.totalOriginalTokens
+      ? Math.round((d.totalSavedTokens / d.totalOriginalTokens) * 1000) / 10
+      : 0,
+  };
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   const p = url.pathname;
@@ -568,13 +635,14 @@ const server = http.createServer(async (req, res) => {
         const attach = await probeAttach();
         return json(res, 200, { ok: true, version, dbExists: fs.existsSync(DB_SRC), dbSize, runningJobs: running, attach: !!attach, uptime: process.uptime() });
       }
-      if (req.method === "GET" && p === "/api/stats") return json(res, 200, stats());
+      if (req.method === "GET" && p === "/api/stats") return json(res, 200, { ...stats(), mcpSavings: mcpSavingsSummary() });
+      if (req.method === "GET" && p === "/api/mcp/savings") return json(res, 200, mcpSavingsSummary());
       if (req.method === "GET" && p === "/api/export") {
         res.writeHead(200, {
           "Content-Type": "application/json; charset=utf-8",
           "Content-Disposition": `attachment; filename="opencode-stats-${dayKey(Date.now())}.json"`,
         });
-        return res.end(JSON.stringify(stats(), null, 2));
+        return res.end(JSON.stringify({ ...stats(), mcpSavings: mcpSavingsSummary() }, null, 2));
       }
       if (req.method === "GET" && p === "/api/models") return json(res, 200, { models: await listModels(), refresh: url.searchParams.get("refresh") === "1" });
       if (req.method === "GET" && p === "/api/config") {
@@ -597,6 +665,7 @@ const server = http.createServer(async (req, res) => {
         const useOptimize = b.optimize !== false && !b.attach;
         let optimizedPrompt = prompt;
         let savings = 0;
+        let origTokens = 0, optTokens = 0;
         const optLang = b.lang || "auto";
 
         // Prompt sıkıştırma (varsayılan açık); MCP yoksa normal prompt kullanılır
@@ -606,6 +675,9 @@ const server = http.createServer(async (req, res) => {
             if (mcpresult && mcpresult.optimized_prompt) {
               optimizedPrompt = mcpresult.optimized_prompt;
               savings = Number(mcpresult.savings_percent) || 0;
+              origTokens = Number(mcpresult.original_tokens) || 0;
+              optTokens = Number(mcpresult.optimized_tokens) || 0;
+              if (origTokens > 0 && optimizedPrompt !== b.prompt) recordMcpSavings(origTokens, optTokens);
               prompt = optimizedPrompt;
             }
           } catch (e) {
@@ -626,13 +698,18 @@ const server = http.createServer(async (req, res) => {
         job.mcpSavings = savings;
         job.mcpOriginalPrompt = b.prompt;
         job.mcpOptimizedPrompt = optimizedPrompt;
+        job.mcpOriginalTokens = origTokens;
+        job.mcpOptimizedTokens = optTokens;
+        job.mcpSavedTokens = Math.max(0, origTokens - optTokens);
         job.mcpUsed = !!useOptimize && optimizedPrompt !== b.prompt;
 
         return json(res, 200, {
           jobId: job.id,
           mcpSavings: savings,
+          mcpSavedTokens: job.mcpSavedTokens,
           mcpOriginalPrompt: b.prompt,
           mcpOptimizedPrompt: optimizedPrompt,
+          mcpTotals: mcpSavingsSummary(),
         });
       }
       const jobMatch = p.match(/^\/api\/jobs\/(\d+)(\/kill)?$/);
