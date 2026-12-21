@@ -1,1 +1,2 @@
-flask>=2.3.3
+# Prompt Optimization MCP uses only the Python standard library.
+# No third-party packages are required.

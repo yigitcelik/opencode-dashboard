@@ -250,9 +250,12 @@ async function runPrompt() {
     const r = await api("/api/prompt", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt, model: $("#runner-model").value || undefined, dir: $("#runner-dir").value || undefined, auto: $("#runner-auto").checked, mcp: $("#runner-mcp").checked }),
+      body: JSON.stringify({ prompt, model: $("#runner-model").value || undefined, dir: $("#runner-dir").value || undefined, auto: $("#runner-auto").checked, mcp: $("#runner-mcp").checked, optimize: $("#runner-optimize").checked }),
     });
     state.jobId = r.jobId;
+    if (r.mcpSavings !== undefined && r.mcpSavings !== null) {
+      $("#job-status").textContent = "baslatiliyor… 💾 MCP: " + r.mcpSavings + "% tasarruf";
+    }
     $("#btn-kill").hidden = false;
     clearInterval(state.jobTimer);
     state.jobTimer = setInterval(pollJob, 1000);

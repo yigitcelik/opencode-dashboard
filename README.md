@@ -98,7 +98,9 @@ Bu dashboard, arka planda çalışan **Python tabanlı Prompt Optimization MCP**
 - **Turkish promptlar:** "Lütfen...", "teşekkür ederim", "basitçe" gibi ifadeler temizlenir, %16-40 token tasarrufu.
 - **Otomatik dil tespiti:** Metindeki karakterlere göre EN/TR detection yapılır.
 - **Otomatik başlatım:** Dashboard başlatıldığında `python3 prompt_optimization_mcp/app.py` arka planda `spawn` ile çalıştırılır.
-- **API entegrasyonu:** `POST /optimize?prompt=...&lang=auto|en|tr` endpointi üzerinden kullanılabilir.
+- **Bağımlılık yok:** Flask gerektirmez; sadece Python 3 standart kütüphanesi kullanılır.
+- **API entegrasyonu:** `POST /optimize` endpointi JSON body ile kullanılır: `{"prompt":"...","lang":"auto|en|tr"}`.
+- **Dashboard'da gösterim:** Prompt çalıştırırken "Prompt'u MCP ile sikistir" kutusu açıksa job durumunda `💾 MCP: X% tasarruf` görünür.
 
 ### Kullanım
 
@@ -107,7 +109,7 @@ Bu dashboard, arka planda çalışan **Python tabanlı Prompt Optimization MCP**
 node server.js
 
 # MCP doğrudan(test için):
-curl -s -X POST http://127.0.0.1:5000/optimize \
+curl -s -X POST http://127.0.0.1:5050/optimize \
   -H "Content-Type: application/json" \
   -d '{"prompt":"Lütfen bu metni özetle","lang":"tr"}'
 
@@ -132,10 +134,10 @@ curl -s -X POST http://127.0.0.1:5000/optimize \
 
 ```bash
 # MCP aktif mi?
-curl -s http://127.0.0.1:5000/
+curl -s http://127.0.0.1:5050/
 
 # MCP optimize et:
-curl -s -X POST http://127.0.0.1:5000/optimize -d '{"prompt":"...","lang":"en"}'
+curl -s -X POST http://127.0.0.1:5050/optimize -H "Content-Type: application/json" -d '{"prompt":"...","lang":"en"}'
 ```
 
 ## API

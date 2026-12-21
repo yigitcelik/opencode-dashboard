@@ -9,6 +9,7 @@ import { stats, writePublicStats, withDb, dayKey, DB_SRC } from "./stats.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8787);
 const HOST = "127.0.0.1";
+const PYTHON = process.env.PYTHON || "python3";
 const CONFIG_PATH = path.join(os.homedir(), ".config/opencode/opencode.jsonc");
 const CONFIG_PATH_JSON = path.join(os.homedir(), ".config/opencode/opencode.json");
 const PROJECTS_ROOT = process.env.PROJECTS_ROOT || path.join(os.homedir(), "Desktop/github");
@@ -18,10 +19,11 @@ const DAY = 86400000;
 // --- MCP (Model Control Panel) Integration ---
 // Use python3 from PATH; dashboard assumes prompt_optimization_mcp/app.py is sibling to this repo
 const MCP_APP_REL_PATH = "prompt_optimization_mcp/app.py";
-const MCP_PORT = 5000;
+const MCP_PORT = 5050;
 const MCP_URL = `http://127.0.0.1:${MCP_PORT}`;
 let mcpProcess = null;
 let mcpReady = false;
+let mcpStartPromise = null;
 const MCP_START_TIMEOUT = 15000; // 15 saniye
 const MCP_RESTART_DELAY = 3000; // 3 sanika
 
@@ -276,6 +278,10 @@ function jobPublic(job) {
     id: job.id, status: job.status, prompt: job.prompt, model: job.model, dir: job.dir, attach: job.attach,
     output: job.output.slice(-60000), raw: job.raw.slice(-20000), stderr: job.stderr.slice(-8000),
     exit: job.exit, started: job.started, ended: job.ended,
+    mcpSavings: job.mcpSavings ?? null,
+    mcpOriginalPrompt: job.mcpOriginalPrompt ?? null,
+    mcpOptimizedPrompt: job.mcpOptimizedPrompt ?? null,
+    mcpUsed: !!job.mcpUsed,
   };
 }
 
@@ -430,7 +436,18 @@ function isMcpRunning() {
 }
 
 async function startMcpServer() {
-  // Already running?
+  // Aynı anda birden fazla python süreci başlamasın
+  if (mcpStartPromise) return mcpStartPromise;
+  mcpStartPromise = startMcpServerInner();
+  try { return await mcpStartPromise; } finally { mcpStartPromise = null; }
+}
+
+async function startMcpServerInner() {
+  if (await isMcpRunning()) {
+    mcpReady = true;
+    console.log(`[MCP] Already running on ${MCP_URL}`);
+    return true;
+  }
   if (mcpReady) return true;
   if (mcpProcess) {
     // Process may have died; kill and restart
@@ -439,7 +456,7 @@ async function startMcpServer() {
     mcpReady = false;
   }
   try {
-    mcpProcess = spawn("python3", [path.join(__dirname, MCP_APP_REL_PATH)], {
+    mcpProcess = spawn(PYTHON, [path.join(__dirname, MCP_APP_REL_PATH)], {
       cwd: __dirname,
       env: { ...process.env, PYTHONUNBUFFERED: "1" },
       stdio: ["ignore", "pipe", "pipe"],
@@ -448,31 +465,21 @@ async function startMcpServer() {
     mcpProcess.stdout.on("data", (d) => (stdout += d));
     mcpProcess.stderr.on("data", (d) => (stderr += d));
 
-    // Wait for MCP to respond or timeout
-    await new Promise((resolve, reject) => {
-      const deadline = Date.now() + MCP_START_TIMEOUT;
-      const check = () => {
-        if (Date.now() > deadline) return reject(new Error("MCP startup timeout"));
-        if (mcpReady) return resolve();
-        // Simple check: if process killed
-        if (!mcpProcess || mcpProcess.killed) return reject(new Error("MCP process died"));
-        setTimeout(check, 500);
-      };
-      check();
-    });
-
-    // Verify it responds
-    const running = await isMcpRunning();
-    if (running) {
-      mcpReady = true;
-      console.log(`[MCP] Server started on ${MCP_URL}`);
-      return true;
-    } else {
-      throw new Error("MCP started but not responding");
+    // Sunucu yanıt verene kadar bekle (mcpReady burada ayarlanmazsa timeout kaçınılmazdı)
+    const deadline = Date.now() + MCP_START_TIMEOUT;
+    while (Date.now() < deadline) {
+      if (await isMcpRunning()) {
+        mcpReady = true;
+        console.log(`[MCP] Server started on ${MCP_URL}`);
+        return true;
+      }
+      if (mcpProcess.exitCode !== null) break;
+      await new Promise((r) => setTimeout(r, 500));
     }
+    throw new Error(`MCP startup timeout${stderr ? " · " + stderr.slice(-300) : ""}`);
   } catch (e) {
     console.error(`[MCP] Failed to start: ${e.message}`);
-    mcpProcess = null;
+    if (mcpProcess) { mcpProcess.kill(); mcpProcess = null; }
     mcpReady = false;
     return false;
   }
@@ -510,26 +517,32 @@ async function initMcp() {
 async function callMcpOptimize(prompt, lang = "auto") {
   if (!mcpReady) {
     const ok = await startMcpServer();
-    if (!ok) return { error: "MCP could not start", optimized: prompt, savings: 0 };
+    if (!ok) return { error: "MCP could not start", optimized_prompt: prompt, savings_percent: 0 };
   }
   return new Promise((resolve, reject) => {
-    const url = new URL(`${MCP_URL}/optimize`);
-    url.searchParams.set("prompt", prompt);
-    url.searchParams.set("lang", lang);
-    const req = http.get(url, { timeout: 15000 }, (res) => {
+    const payload = JSON.stringify({ prompt, lang });
+    const req = http.request(`${MCP_URL}/optimize`, {
+      method: "POST",
+      timeout: 15000,
+      headers: { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(payload) },
+    }, (res) => {
       let body = "";
       res.on("data", (chunk) => (body += chunk));
       res.on("end", () => {
+        if (res.statusCode < 200 || res.statusCode >= 300) {
+          return resolve({ error: `mcp http ${res.statusCode}`, raw: body, optimized_prompt: prompt, savings_percent: 0 });
+        }
         try {
-          const parsed = JSON.parse(body);
-          resolve(parsed);
+          resolve(JSON.parse(body));
         } catch {
-          resolve({ error: "invalid json from mcp", raw: body, optimized: prompt, savings: 0 });
+          resolve({ error: "invalid json from mcp", raw: body, optimized_prompt: prompt, savings_percent: 0 });
         }
       });
     });
     req.on("error", (e) => reject(e));
     req.on("timeout", () => { req.destroy(); reject(new Error("MCP request timeout")) });
+    req.write(payload);
+    req.end();
   });
 }
 
@@ -580,18 +593,23 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "POST" && p === "/api/prompt") {
         const b = await readBody(req);
         let prompt = b.prompt;
-        const useMcp = b.mcp && !b.attach; // MCP sadece attach modunda değil, doğrudan kullanılır
+        // mcp: opencode MCP sunucularını yükler, optimize: prompt'u MCP ile sıkıştırır
+        const useOptimize = b.optimize !== false && !b.attach;
         let optimizedPrompt = prompt;
         let savings = 0;
-        let optLang = "auto";
-        
-        // MCP optimize et (dashboard ayarları Language'i kullanabilir)
-        if (useMcp) {
-          const mcpresult = await callMcpOptimize(prompt, optLang);
-          if (mcpresult && mcpresult.optimized_prompt) {
-            optimizedPrompt = mcpresult.optimized_prompt;
-            savings = mcpresult.savings_percent || 0;
-            prompt = mcpresult.optimized_prompt; // optimized prompt'u kullan
+        const optLang = b.lang || "auto";
+
+        // Prompt sıkıştırma (varsayılan açık); MCP yoksa normal prompt kullanılır
+        if (useOptimize) {
+          try {
+            const mcpresult = await callMcpOptimize(prompt, optLang);
+            if (mcpresult && mcpresult.optimized_prompt) {
+              optimizedPrompt = mcpresult.optimized_prompt;
+              savings = Number(mcpresult.savings_percent) || 0;
+              prompt = optimizedPrompt;
+            }
+          } catch (e) {
+            console.warn("[MCP] optimize atlandı:", e.message);
           }
         }
         
@@ -599,18 +617,23 @@ const server = http.createServer(async (req, res) => {
           prompt: optimizedPrompt,
           model: b.model || undefined,
           dir: b.dir || PROJECTS_ROOT,
-          title: `issue #${issue.number}`,
+          title: String(b.title || (optimizedPrompt || "").trim().slice(0, 48) || "dashboard"),
           auto: b.auto !== false,
+          mcp: !!b.mcp,
         });
         
         // Job bilgisine MCP optimizasyon bilgilerini ekle
         job.mcpSavings = savings;
         job.mcpOriginalPrompt = b.prompt;
         job.mcpOptimizedPrompt = optimizedPrompt;
-        
-        const jobId = String(jobSeq++);
-        jobs.set(jobId, job);
-        return json(res, 200, { jobId });
+        job.mcpUsed = !!useOptimize && optimizedPrompt !== b.prompt;
+
+        return json(res, 200, {
+          jobId: job.id,
+          mcpSavings: savings,
+          mcpOriginalPrompt: b.prompt,
+          mcpOptimizedPrompt: optimizedPrompt,
+        });
       }
       const jobMatch = p.match(/^\/api\/jobs\/(\d+)(\/kill)?$/);
       if (jobMatch && req.method === "GET") {

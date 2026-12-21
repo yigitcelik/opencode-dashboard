@@ -147,7 +147,9 @@ def compress_prompt(
     original_tokens = estimate_tokens(text, lang=lang)
 
     # 2️⃣ Language‑specific preprocessing
-    if lang == "tr" or (lang == "auto" and "tr" in text):
+    turkish_chars = set("ĞŞİÖÜÇğşıöüç")
+    is_turkish = lang == "tr" or (lang == "auto" and any(ch in text for ch in turkish_chars))
+    if is_turkish:
         # Turkish path
         compressed = _remove_turkish_fillers(text)
         compressed = _extract_core_turkish(compressed)
@@ -159,7 +161,6 @@ def compress_prompt(
         compressed = _extract_core_english(compressed)
         # Optionally also run Turkish removal if mixed text
         # (simple heuristic: if still contains Turkish chars, try tr‑path)
-        turkish_chars = set("ĞŞİÖÜÇĞşğıöüç")
         if any(ch in compressed for ch in turkish_chars):
             compressed = _remove_turkish_fillers(compressed)
             compressed = _extract_core_turkish(compressed)
