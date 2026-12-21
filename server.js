@@ -564,8 +564,9 @@ const MCP_SAVINGS_FILE = path.join(os.homedir(), ".local/share/opencode-dashboar
 
 function emptyMcpSavings() {
   return {
-    version: 1, totalOriginalTokens: 0, totalOptimizedTokens: 0, totalSavedTokens: 0,
+    version: 2, totalOriginalTokens: 0, totalOptimizedTokens: 0, totalSavedTokens: 0,
     promptsOptimized: 0, daily: {}, lastUpdated: 0,
+    bySource: { dashboard: { prompts: 0, saved: 0 }, desktop: { prompts: 0, saved: 0 }, cli: { prompts: 0, saved: 0 } },
   };
 }
 
@@ -573,13 +574,18 @@ function loadMcpSavings() {
   try {
     const raw = JSON.parse(fs.readFileSync(MCP_SAVINGS_FILE, "utf8"));
     return {
-      version: 1,
+      version: 2,
       totalOriginalTokens: Number(raw.totalOriginalTokens) || 0,
       totalOptimizedTokens: Number(raw.totalOptimizedTokens) || 0,
       totalSavedTokens: Number(raw.totalSavedTokens) || 0,
       promptsOptimized: Number(raw.promptsOptimized) || 0,
       daily: raw.daily && typeof raw.daily === "object" ? raw.daily : {},
       lastUpdated: Number(raw.lastUpdated) || 0,
+      bySource: {
+        dashboard: { prompts: Number(raw.bySource?.dashboard?.prompts) || 0, saved: Number(raw.bySource?.dashboard?.saved) || 0 },
+        desktop: { prompts: Number(raw.bySource?.desktop?.prompts) || 0, saved: Number(raw.bySource?.desktop?.saved) || 0 },
+        cli: { prompts: Number(raw.bySource?.cli?.prompts) || 0, saved: Number(raw.bySource?.cli?.saved) || 0 },
+      },
     };
   } catch {
     return emptyMcpSavings();
@@ -593,9 +599,12 @@ function saveMcpSavings(data) {
   fs.renameSync(tmp, MCP_SAVINGS_FILE);
 }
 
-function recordMcpSavings(originalTokens, optimizedTokens) {
+function recordMcpSavings(originalTokens, optimizedTokens, source = "dashboard") {
   const d = loadMcpSavings();
   const saved = Math.max(0, originalTokens - optimizedTokens);
+  const src = d.bySource[source] || (d.bySource[source] = { prompts: 0, saved: 0 });
+  src.prompts += 1;
+  src.saved += saved;
   d.totalOriginalTokens += originalTokens;
   d.totalOptimizedTokens += optimizedTokens;
   d.totalSavedTokens += saved;
@@ -637,6 +646,15 @@ const server = http.createServer(async (req, res) => {
       }
       if (req.method === "GET" && p === "/api/stats") return json(res, 200, { ...stats(), mcpSavings: mcpSavingsSummary() });
       if (req.method === "GET" && p === "/api/mcp/savings") return json(res, 200, mcpSavingsSummary());
+      if (req.method === "POST" && p === "/api/mcp/record") {
+        const b = await readBody(req);
+        const orig = Number(b.originalTokens) || 0;
+        const opt = Number(b.optimizedTokens) || 0;
+        if (orig <= 0) return json(res, 400, { error: "originalTokens gerekli" });
+        const source = ["desktop", "cli", "dashboard"].includes(b.source) ? b.source : "desktop";
+        recordMcpSavings(orig, opt, source);
+        return json(res, 200, mcpSavingsSummary());
+      }
       if (req.method === "GET" && p === "/api/export") {
         res.writeHead(200, {
           "Content-Type": "application/json; charset=utf-8",

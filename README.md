@@ -125,6 +125,30 @@ curl -s -X POST http://127.0.0.1:5050/optimize \
 # }
 ```
 
+### OpenCode Desktop / CLI'da otomatik optimizasyon
+
+Prompt'ları dashboard'dan değil doğrudan OpenCode Desktop'a giriyorsan global plugin'i kur:
+
+Global config dosyasına (`~/.config/opencode/opencode.jsonc`) local plugin yolunu ekle:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": ["/Users/yigitcelik/src/opencode-dashboard/opencode-plugin"],
+  // ...mevcut ayarların
+}
+```
+
+Sonra Desktop'ta `/reload` çalıştır (gerekirse uygulamayı yeniden başlat). alternatives olarak dosyayı `~/.config/opencode/plugins/prompt-optimizer.js` içine de kopyalayabilirsin. Plugin her kullanıcı prompt'unu yerel MCP ile sıkıştırır, model'e sıkıştırılmış hali gönderir ve tasarrufu dashboard defterine kaydeder. Böylece **MCP tasarruf** kartı ve paneli masaüstündeki prompt'larını da sayar.
+
+- Kapatmak için: `PROMPT_OPTIMIZER_DISABLED=1`
+- Minimum prompt uzunluğu: `PROMPT_OPTIMIZER_MIN_LENGTH` (varsayılan `8`)
+- Servis adresleri: `PROMPT_OPTIMIZER_MCP_URL`, `OPENCODE_DASHBOARD_URL`
+- `/` ile başlayan komutlar ve dosya ekli prompt'lar atlanır.
+- Sıkıştırılmış metin sohbet geçmişinde görünür; MCP kapalıysa prompt değişmeden geçer.
+
+Plugin hem **V2 Desktop** (`setup` + `session.hook("prompt")`) hem **V1 CLI** (`server()` + `chat.message`) API'sini destekler.
+
 ### Ortam Değişkenleri
 
 | Değişken | Varsayılan | Açıklama |
@@ -148,6 +172,7 @@ curl -s -X POST http://127.0.0.1:5050/optimize -H "Content-Type: application/jso
 | `GET /api/health`   | Sunucu/opencode durumu, attach modu        |
 | `GET /api/stats`    | Tüm istatistikler (`mcpSavings` dahil)     |
 | `GET /api/mcp/savings` | Birikimli MCP token tasarrufu           |
+| `POST /api/mcp/record` | `{originalTokens, optimizedTokens, source?}` kaydet (plugin) |
 | `GET /api/export`   | İstatistikleri JSON dosyası olarak indir   |
 | `GET /api/models`   | Kullanılabilir modeller (`opencode models`)|
 | `GET /api/config`   | Geçerli `model` / `small_model`            |

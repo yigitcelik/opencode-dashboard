@@ -61,7 +61,7 @@ function drawMcpSavings(m) {
   const prompts = m?.promptsOptimized || 0;
   $("#mcp-saved").textContent = fmt(saved);
   $("#mcp-detail").textContent = prompts
-    ? `${fmt(prompts)} prompt sıkıştırıldı · ort. %${m?.avgSavingsPercent || 0} · ${fmt(m?.totalOriginalTokens || 0)} → ${fmt(m?.totalOptimizedTokens || 0)} token`
+    ? `${fmt(prompts)} prompt sıkıştırıldı · ort. %${m?.avgSavingsPercent || 0} · ${fmt(m?.totalOriginalTokens || 0)} → ${fmt(m?.totalOptimizedTokens || 0)} token · masaüstü ${fmt(m?.bySource?.desktop?.prompts || 0)}`
     : "henüz optimize edilmiş prompt yok";
 
   const el = $("#mcp-chart");
