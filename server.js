@@ -510,7 +510,7 @@ async function initMcp() {
 async function callMcpOptimize(prompt, lang = "auto") {
   if (!mcpReady) {
     const ok = await startMcpServer();
-    if (!ok) return { error: "MCP could not start" };
+    if (!ok) return { error: "MCP could not start", optimized: prompt, savings: 0 };
   }
   return new Promise((resolve, reject) => {
     const url = new URL(`${MCP_URL}/optimize`);
@@ -524,7 +524,7 @@ async function callMcpOptimize(prompt, lang = "auto") {
           const parsed = JSON.parse(body);
           resolve(parsed);
         } catch {
-          resolve({ error: "invalid json from mcp", raw: body });
+          resolve({ error: "invalid json from mcp", raw: body, optimized: prompt, savings: 0 });
         }
       });
     });
@@ -579,8 +579,38 @@ const server = http.createServer(async (req, res) => {
       }
       if (req.method === "POST" && p === "/api/prompt") {
         const b = await readBody(req);
-        const job = await startJob(b);
-        return json(res, 200, { jobId: job.id });
+        let prompt = b.prompt;
+        const useMcp = b.mcp && !b.attach; // MCP sadece attach modunda değil, doğrudan kullanılır
+        let optimizedPrompt = prompt;
+        let savings = 0;
+        let optLang = "auto";
+        
+        // MCP optimize et (dashboard ayarları Language'i kullanabilir)
+        if (useMcp) {
+          const mcpresult = await callMcpOptimize(prompt, optLang);
+          if (mcpresult && mcpresult.optimized_prompt) {
+            optimizedPrompt = mcpresult.optimized_prompt;
+            savings = mcpresult.savings_percent || 0;
+            prompt = mcpresult.optimized_prompt; // optimized prompt'u kullan
+          }
+        }
+        
+        const job = await startJob({
+          prompt: optimizedPrompt,
+          model: b.model || undefined,
+          dir: b.dir || PROJECTS_ROOT,
+          title: `issue #${issue.number}`,
+          auto: b.auto !== false,
+        });
+        
+        // Job bilgisine MCP optimizasyon bilgilerini ekle
+        job.mcpSavings = savings;
+        job.mcpOriginalPrompt = b.prompt;
+        job.mcpOptimizedPrompt = optimizedPrompt;
+        
+        const jobId = String(jobSeq++);
+        jobs.set(jobId, job);
+        return json(res, 200, { jobId });
       }
       const jobMatch = p.match(/^\/api\/jobs\/(\d+)(\/kill)?$/);
       if (jobMatch && req.method === "GET") {

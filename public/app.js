@@ -279,6 +279,14 @@ async function pollJob() {
     killed: "■ durduruldu",
     timeout: "⌛ zaman asimi (10 dk)",
   })[j.status] || j.status;
+  // MCP tasarruf bilgilerini göster
+  if (j.mcpSavings !== undefined && j.mcpSavings !== null) {
+    const savingsLine = '💾 MCP: ' + j.mcpSavings + '% tasarruf';
+    const statusEl = $("#job-status");
+    const existingText = statusEl.textContent || "";
+    statusEl.textContent = existingText.includes("MCP") ? existingText : existingText + ' ' + savingsLine;
+  }
+
   if (j.ended) {
     clearInterval(state.jobTimer);
     state.jobTimer = null;
