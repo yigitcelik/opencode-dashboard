@@ -5,6 +5,11 @@ import path from "node:path";
 import { spawn, execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { stats, writePublicStats, withDb, dayKey, DB_SRC } from "./stats.js";
+import {
+  initAuth, checkPassword, checkLocalToken, createSession, getSession, destroySession,
+  clientIp, failureState, recordFailure, clearFailures, delayFailure,
+  parseCookies, cookieFlags, securityHeaders,
+} from "./auth.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8787);
@@ -15,6 +20,8 @@ const CONFIG_PATH_JSON = path.join(os.homedir(), ".config/opencode/opencode.json
 const PROJECTS_ROOT = process.env.PROJECTS_ROOT || path.join(os.homedir(), "Desktop/github");
 const PUBLIC_DIR = path.join(__dirname, "public");
 const DAY = 86400000;
+const SECURITY_HEADERS = securityHeaders();
+const authInfo = initAuth();
 
 // --- MCP (Model Control Panel) Integration ---
 // Use python3 from PATH; dashboard assumes prompt_optimization_mcp/app.py is sibling to this repo
@@ -44,9 +51,9 @@ function run(cmd, args, cwd, timeoutMs = 90000) {
   });
 }
 
-function json(res, code, obj) {
+function json(res, code, obj, extra = {}) {
   const body = JSON.stringify(obj);
-  res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+  res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...SECURITY_HEADERS, ...extra });
   res.end(body);
 }
 
@@ -631,10 +638,133 @@ function mcpSavingsSummary() {
   };
 }
 
+/* ---------- auth HTTP yardımcıları ---------- */
+
+function sendFile(res, file, code = 200) {
+  res.writeHead(code, {
+    "Content-Type": MIME[path.extname(file)] || "application/octet-stream",
+    "Cache-Control": "no-store",
+    ...SECURITY_HEADERS,
+  });
+  fs.createReadStream(file).pipe(res);
+}
+
+function safeNext(value) {
+  if (typeof value !== "string") return "/";
+  if (!value.startsWith("/") || value.startsWith("//") || value.startsWith("/api/")) return "/";
+  if (/[\x00-\x1f\\]/.test(value)) return "/";
+  return value;
+}
+
+function setAuthCookies(req, res, session) {
+  res.setHeader("Set-Cookie", [
+    `opencode_session=${session.token}; ${cookieFlags(req, true)}`,
+    `opencode_csrf=${session.csrf}; ${cookieFlags(req, false)}`,
+  ]);
+}
+
+function clearAuthCookies(res) {
+  res.setHeader("Set-Cookie", [
+    "opencode_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict",
+    "opencode_csrf=; Path=/; Max-Age=0; SameSite=Strict",
+  ]);
+}
+
+function sessionFromReq(req) {
+  const cookies = parseCookies(req);
+  return cookies.opencode_session ? getSession(cookies.opencode_session) : null;
+}
+
+function authGuard(req, res) {
+  const session = sessionFromReq(req);
+  if (session) return session;
+  if (req.url.startsWith("/api/")) {
+    json(res, 401, { error: "giriş gerekli", login: "/login" });
+  } else {
+    const target = "/login?next=" + encodeURIComponent((req.url || "/").split("?")[0]);
+    res.writeHead(302, { Location: target, "Cache-Control": "no-store", ...SECURITY_HEADERS });
+    res.end();
+  }
+  return null;
+}
+
+function csrfGuard(req, res, session) {
+  if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return true;
+  const cookies = parseCookies(req);
+  const header = req.headers["x-csrf-token"];
+  if (!header || header !== session.csrf || cookies.opencode_csrf !== session.csrf) {
+    json(res, 403, { error: "CSRF doğrulaması başarısız" });
+    return false;
+  }
+  return true;
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   const p = url.pathname;
   try {
+    /* ---------- giriş ekranı ve oturum uçları (korumasız) ---------- */
+    if (p === "/login" || p === "/login.html" || p === "/login.js") {
+      if (p !== "/login.js" && sessionFromReq(req)) {
+        res.writeHead(302, { Location: "/", "Cache-Control": "no-store", ...SECURITY_HEADERS });
+        return res.end();
+      }
+      const file = path.join(PUBLIC_DIR, p === "/login" ? "login.html" : p.slice(1));
+      if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {
+        res.writeHead(404, SECURITY_HEADERS);
+        return res.end("404");
+      }
+      return sendFile(res, file);
+    }
+
+    if (req.method === "POST" && p === "/api/auth/login") {
+      const ip = clientIp(req);
+      const before = failureState(ip);
+      if (before.locked) {
+        return json(res, 429, { error: `Çok fazla başarısız deneme. ${Math.ceil(before.retryAfterMs / 1000)} sn sonra tekrar dene.` });
+      }
+      const b = await readBody(req);
+      if (!checkPassword(String(b.password || ""))) {
+        recordFailure(ip);
+        await delayFailure();
+        const after = failureState(ip);
+        return json(res, 401, {
+          error: after.locked
+            ? `Çok fazla başarısız deneme. ${Math.ceil(after.retryAfterMs / 1000)} sn sonra tekrar dene.`
+            : "Şifre hatalı",
+        });
+      }
+      clearFailures(ip);
+      const session = createSession({ ip, ua: req.headers["user-agent"] || "" });
+      setAuthCookies(req, res, session);
+      return json(res, 200, { ok: true, next: safeNext(b.next) });
+    }
+
+    if (req.method === "GET" && p === "/api/auth/session") {
+      const session = sessionFromReq(req);
+      return json(res, 200, { authenticated: !!session, csrf: session?.csrf || null });
+    }
+
+    if (req.method === "POST" && p === "/api/auth/logout") {
+      const cookies = parseCookies(req);
+      const session = cookies.opencode_session ? getSession(cookies.opencode_session) : null;
+      if (session && req.headers["x-csrf-token"] !== session.csrf) {
+        return json(res, 403, { error: "CSRF doğrulaması başarısız" });
+      }
+      if (session) destroySession(session.token);
+      clearAuthCookies(res);
+      return json(res, 200, { ok: true });
+    }
+
+    /* ---------- yerel plugin sadece kendi token'ı ile kayıt yapabilir ---------- */
+    const isLocalPlugin = req.method === "POST" && p === "/api/mcp/record"
+      && checkLocalToken(String(req.headers["x-dashboard-token"] || ""));
+    if (!isLocalPlugin) {
+      const session = authGuard(req, res);
+      if (!session) return;
+      if (!csrfGuard(req, res, session)) return;
+    }
+
     if (p.startsWith("/api/")) {
       if (req.method === "GET" && p === "/api/health") {
         const version = await opencodeVersion();
@@ -755,18 +885,23 @@ const server = http.createServer(async (req, res) => {
     if (req.method !== "GET") return json(res, 405, { error: "method yok" });
     const rel = p === "/" ? "index.html" : p.slice(1);
     const file = path.normalize(path.join(PUBLIC_DIR, rel));
-    if (!file.startsWith(PUBLIC_DIR) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
-      res.writeHead(404); return res.end("404");
+    const inside = path.relative(PUBLIC_DIR, file);
+    if (inside.startsWith("..") || path.isAbsolute(inside)
+      || rel.split("/").some((x) => x.startsWith("."))
+      || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+      res.writeHead(404, SECURITY_HEADERS); return res.end("404");
     }
-    res.writeHead(200, { "Content-Type": MIME[path.extname(file)] || "application/octet-stream" });
-    fs.createReadStream(file).pipe(res);
+    sendFile(res, file);
   } catch (e) {
     json(res, 400, { error: e.message });
   }
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`opencode-dashboard http://${HOST}:${PORT}`);
+  console.log(`opencode-dashboard http://${HOST}:${PORT} [giriş korumalı]`);
+  if (authInfo.created && authInfo.passwordFile) {
+    console.log(`[auth] ilk giriş şifresi: ${authInfo.passwordFile} (600 izinli; cat ile oku)`);
+  }
   // Initialize MCP server in background
   initMcp();
   if (WATCH) {

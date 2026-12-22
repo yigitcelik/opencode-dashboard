@@ -11,16 +11,32 @@
  * Kapatmak için: PROMPT_OPTIMIZER_DISABLED=1
  */
 
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+const AUTH_FILE = process.env.OPENCODE_DASHBOARD_AUTH_FILE
+  || path.join(os.homedir(), ".local/share/opencode-dashboard/auth.json");
 const MCP_URL = process.env.PROMPT_OPTIMIZER_MCP_URL || "http://127.0.0.1:5050";
 const DASHBOARD_URL = process.env.OPENCODE_DASHBOARD_URL || "http://127.0.0.1:8787";
 const MIN_LENGTH = Number(process.env.PROMPT_OPTIMIZER_MIN_LENGTH || 8);
 const DISABLED = process.env.PROMPT_OPTIMIZER_DISABLED === "1";
 
+function dashboardToken() {
+  // Dashboard artık giriş korumalı; yerel plugin bu token ile kayıt yapar.
+  try { return JSON.parse(fs.readFileSync(AUTH_FILE, "utf8")).localToken || ""; }
+  catch { return ""; }
+}
+
 function recordSavings(data, source) {
   // Admission'ı geciktirmemek için fire-and-forget.
+  const token = dashboardToken();
   fetch(`${DASHBOARD_URL}/api/mcp/record`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: {
+      "content-type": "application/json",
+      ...(token ? { "x-dashboard-token": token } : {}),
+    },
     body: JSON.stringify({
       originalTokens: data.original_tokens,
       optimizedTokens: data.optimized_tokens,

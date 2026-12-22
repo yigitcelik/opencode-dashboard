@@ -28,8 +28,22 @@ function toast(msg, type = "") {
   $("#toasts").append(el);
   setTimeout(() => el.remove(), 4200);
 }
-async function api(path, opts) {
-  const r = await fetch(path, opts);
+function getCookie(name) {
+  const m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+  return m ? decodeURIComponent(m[1]) : "";
+}
+async function api(path, opts = {}) {
+  const method = (opts.method || "GET").toUpperCase();
+  const headers = new Headers(opts.headers || {});
+  if (!["GET", "HEAD"].includes(method)) {
+    const csrf = getCookie("opencode_csrf");
+    if (csrf) headers.set("X-CSRF-Token", csrf);
+  }
+  const r = await fetch(path, { ...opts, method, headers, credentials: "same-origin" });
+  if (r.status === 401) {
+    location.assign("/login?next=" + encodeURIComponent(location.pathname));
+    throw new Error("Oturum sona erdi");
+  }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || r.status + " " + r.statusText);
   return j;
@@ -385,6 +399,10 @@ async function boot() {
 }
 
 $("#btn-refresh").addEventListener("click", () => { loadStats(); loadHealth(); toast("Yenilendi", "ok"); });
+$("#btn-logout").addEventListener("click", async () => {
+  try { await api("/api/auth/logout", { method: "POST" }); } catch { /* oturum zaten kapalı */ }
+  location.assign("/login");
+});
 $("#btn-publish").addEventListener("click", async () => {
   $("#btn-publish").disabled = true;
   try {

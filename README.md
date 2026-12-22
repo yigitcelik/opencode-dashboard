@@ -154,6 +154,9 @@ Plugin hem **V2 Desktop** (`setup` + `session.hook("prompt")`) hem **V1 CLI** (`
 | Değişken | Varsayılan | Açıklama |
 |----------|-----------|----------|
 | `PYTHON` | `python3` | MCP Python yolu (gerektiğinde değiştirilebilir) |
+| `DASHBOARD_PASSWORD` | — | Açılışta şifreyi kendin belirle (yoksa rastgele üretilir) |
+| `OPENCODE_DASHBOARD_AUTH_FILE` | `~/.local/share/opencode-dashboard/auth.json` | Auth dosyasının yolu |
+| `DASHBOARD_COOKIE_SECURE` | otomatik | `1` ise çereze her zaman `Secure` ekler |
 
 ### MCP Durumunu Kontrol Etmek
 
@@ -181,9 +184,25 @@ curl -s -X POST http://127.0.0.1:5050/optimize -H "Content-Type: application/jso
 | `GET /api/jobs/:id` | İş durumu ve çıktısı                       |
 | `POST /api/terminal`| `{dir, mode: new\|continue\|session, sessionId?}` |
 
+## Kimlik Doğrulama
+
+Dashboard artık **şifreyle korunuyor**. İlk açılışta rastgele bir şifre üretilir ve sadece sende tutulur:
+
+```bash
+cat ~/.local/share/opencode-dashboard/password.txt
+```
+
+- Şifre repoya yazılmaz; `~/.local/share/opencode-dashboard/auth.json` içinde yalnızca `scrypt` hash + salt ve yerel plugin token'ı saklanır (dosya izni `600`).
+- `http://127.0.0.1:8787` açıldığında `/login` ekranına yönlendirilir. Oturum 8 saat sürer, `🚪 Çıkış` ile sonlanır.
+- 5 başarısız denemeden sonra IP 15 dakika kilitlenir; şifre karşılaştırması sabit zamanlıdır.
+- Yazma istekleri CSRF token'ı (`X-CSRF-Token`) ister; çerezler `HttpOnly` + `SameSite=Strict`, HTTPS üzerinden geliyorsa `Secure` olur.
+- OpenCode plugin'i tasarruf kaydı için ayrı bir `x-dashboard-token` kullanır; tarayıcı oturumu gerekmez.
+- Şifreyi değiştirmek için `auth.json` + `password.txt` dosyalarını silip servisi yeniden başlatabilir veya `DASHBOARD_PASSWORD` ortam değişkenini ayarlayabilirsin.
+
 ## Notlar & Güvenlik
 
 - Sunucu yalnızca `127.0.0.1`'i dinler; API anahtarlarını asla servis etmez.
+- **Tünel (ngrok/Cloudflare vb.) açmadan önce giriş ekranının aktif olduğunu doğrula.** Dashboard komut çalıştırabildiği için ek olarak Cloudflare Access / HTTP basic-auth önüne koymak iyi bir fikirdir.
 - "Otomatik onay" (`--auto`) opencode'un tüm izinleri otomatik onaylamasını sağlar — dikkatli kullanın.
 - Attach modunda işi "Durdur" komutu yalnızca bağdaştırıcıyı koparır; oturum sunucuda çalışmaya devam edebilir.
 - Veritabanına yalnızca okunur kopya üzerinden erişilir.

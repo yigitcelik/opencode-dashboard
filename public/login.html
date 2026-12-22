@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Giriş · opencode dashboard</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><text y='19' font-size='19'>🔒</text></svg>">
+<style>
+  :root {
+    --bg:#0b0e14; --panel:#121724; --border:#212a3d; --text:#e6e9f0;
+    --dim:#8b93a7; --accent:#6366f1; --red:#f87171; --green:#34d399;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; min-height:100vh; display:grid; place-items:center; padding:20px;
+    background:radial-gradient(900px 500px at 50% -10%, #161c2e 0%, var(--bg) 70%);
+    color:var(--text); font:14px/1.5 -apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  }
+  .login {
+    width:min(420px,100%); background:var(--panel); border:1px solid var(--border);
+    border-radius:16px; padding:28px; box-shadow:0 20px 60px rgba(0,0,0,.45);
+  }
+  .brand { display:flex; align-items:center; gap:10px; font-size:18px; font-weight:700; }
+  .brand .lock {
+    width:38px; height:38px; display:grid; place-items:center; border-radius:10px;
+    background:rgba(99,102,241,.15); border:1px solid rgba(99,102,241,.4); font-size:19px;
+  }
+  .sub { color:var(--dim); margin:14px 0 22px; font-size:13px; }
+  label { display:block; font-size:12px; color:var(--dim); margin-bottom:7px; }
+  input[type=password] {
+    width:100%; padding:12px 14px; border-radius:10px; border:1px solid var(--border);
+    background:#0e1220; color:var(--text); font:inherit; outline:none;
+  }
+  input[type=password]:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(99,102,241,.18); }
+  button {
+    width:100%; margin-top:14px; padding:12px; border:0; border-radius:10px;
+    background:var(--accent); color:#fff; font:600 14px inherit; cursor:pointer;
+  }
+  button:hover { filter:brightness(1.1); }
+  button:disabled { opacity:.6; cursor:wait; }
+  #error {
+    margin-top:12px; min-height:20px; color:var(--red); font-size:13px;
+    text-align:center;
+  }
+  .foot {
+    margin-top:18px; padding-top:14px; border-top:1px solid var(--border);
+    color:var(--dim); font-size:11px; text-align:center;
+  }
+  .foot b { color:var(--green); font-weight:600; }
+</style>
+</head>
+<body>
+  <main class="login">
+    <div class="brand"><span class="lock">🔒</span><span>opencode <span style="color:var(--dim)">dashboard</span></span></div>
+    <p class="sub">Kontrol paneli şifreyle korunuyor. Komut çalıştırma ve model değiştirme erişimi sadece sana açık.</p>
+    <form id="form" novalidate>
+      <label for="password">Şifre</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required autofocus>
+      <button id="submit" type="submit">🔐 Giriş yap</button>
+    </form>
+    <div id="error" role="alert" aria-live="polite"></div>
+    <div class="foot"><b>Oturum 8 saat</b> · başarısız denemeler geçici olarak kilitlenir</div>
+  </main>
+  <script src="/login.js"></script>
+</body>
+</html>
